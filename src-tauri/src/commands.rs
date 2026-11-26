@@ -5623,6 +5623,23 @@ pub async fn node_lsps1_orders_detail(
 }
 
 #[tauri::command]
+pub async fn node_lsps1_orders_cancel(
+    state: State<'_, AppState>,
+    node_id: String,
+    order_id: String
+) -> Result<Value, CommandError> {
+    let ctx = get_ctx(&state.store, &node_id).await?;
+    traced_node_call(
+        &state,
+        &node_id,
+        "lsps1.orders.cancel",
+        None,
+        rgbldkd_http::lsps1_orders_cancel(&state.http, &ctx, &order_id),
+    )
+    .await
+}
+
+#[tauri::command]
 pub async fn node_lsps1_options_query(
     state: State<'_, AppState>,
     node_id: String,
@@ -5754,6 +5771,208 @@ pub async fn node_lsps2_options_update(
         "lsps2.options.update",
         None,
         rgbldkd_http::lsps2_options_update(&state.http, &ctx, &request),
+    )
+    .await
+}
+
+
+#[tauri::command]
+pub async fn node_lsps2_jit_channels(
+    state: State<'_, AppState>,
+    node_id: String,
+) -> Result<Value, CommandError> {
+    let ctx = get_ctx(&state.store, &node_id).await?;
+    traced_node_call(
+        &state,
+        &node_id,
+        "lsps2.jit.channels",
+        None,
+        rgbldkd_http::lsps2_jit_channels(&state.http, &ctx),
+    )
+    .await
+}
+
+
+/// RFQ
+/// 1. Buy RFQ prepare
+#[tauri::command]
+pub async fn node_rfq_buy_prepare(
+    state: State<'_, AppState>,
+    node_id: String,
+    request: Value
+) -> Result<Value, CommandError> {
+    let ctx = get_ctx(&state.store, &node_id).await?;
+    traced_node_call(
+        &state,
+        &node_id,
+        "rfq.buy.prepare",
+        None,
+        rgbldkd_http::rfq_buy_prepare(&state.http, &ctx, &request),
+    )
+    .await
+}
+
+/// 2. Buy RFQ quote
+#[tauri::command]
+pub async fn node_rfq_buy_quote(
+    state: State<'_, AppState>,
+    node_id: String,
+    execution_id: String
+) -> Result<Value, CommandError> {
+    let ctx = get_ctx(&state.store, &node_id).await?;
+    traced_node_call(
+        &state,
+        &node_id,
+        "rfq.buy.quote",
+        None,
+        rgbldkd_http::rfq_buy_quote(&state.http, &ctx, &execution_id),
+    )
+    .await
+}
+
+/// 3. Poll RFQ execution
+#[tauri::command]
+pub async fn node_rfq_execution(
+    state: State<'_, AppState>,
+    node_id: String,
+    execution_id: String
+) -> Result<Value, CommandError> {
+    let ctx = get_ctx(&state.store, &node_id).await?;
+    traced_node_call(
+        &state,
+        &node_id,
+        "rfq.execution",
+        None,
+        rgbldkd_http::rfq_execution(&state.http, &ctx, &execution_id),
+    )
+    .await
+}
+
+/// 4. Buy RFQ confirm
+#[tauri::command]
+pub async fn node_rfq_buy_confirm(
+    state: State<'_, AppState>,
+    node_id: String,
+    execution_id: String
+) -> Result<Value, CommandError> {
+    let ctx = get_ctx(&state.store, &node_id).await?;
+    traced_node_call(
+        &state,
+        &node_id,
+        "rfq.buy.confirm",
+        None,
+        rgbldkd_http::rfq_buy_confirm(&state.http, &ctx, &execution_id),
+    )
+    .await
+}
+
+/// 5. Buy RFQ invoice
+#[tauri::command]
+pub async fn node_rfq_buy_invoice(
+    state: State<'_, AppState>,
+    node_id: String,
+    execution_id: String
+) -> Result<Value, CommandError> {
+    let ctx = get_ctx(&state.store, &node_id).await?;
+    traced_node_call(
+        &state,
+        &node_id,
+        "rfq.buy.invoice",
+        None,
+        rgbldkd_http::rfq_buy_invoice(&state.http, &ctx, &execution_id),
+    )
+    .await
+}
+
+
+/// RFQ sell
+/// 1. Sell RFQ prepare
+#[tauri::command]
+pub async fn node_rfq_sell_prepare(
+    state: State<'_, AppState>,
+    node_id: String,
+    request: Value
+) -> Result<Value, CommandError> {
+    let ctx = get_ctx(&state.store, &node_id).await?;
+    traced_node_call(
+        &state,
+        &node_id,
+        "rfq.sell.prepare",
+        None,
+        rgbldkd_http::rfq_sell_prepare(&state.http, &ctx, &request),
+    )
+    .await
+}
+
+/// 2. Sell RFQ quote
+#[tauri::command]
+pub async fn node_rfq_sell_quote(
+    state: State<'_, AppState>,
+    node_id: String,
+    execution_id: String
+) -> Result<Value, CommandError> {
+    let ctx = get_ctx(&state.store, &node_id).await?;
+    traced_node_call(
+        &state,
+        &node_id,
+        "rfq.sell.quote",
+        None,
+        rgbldkd_http::rfq_sell_quote(&state.http, &ctx, &execution_id),
+    )
+    .await
+}
+
+/// 3. Poll RFQ execution (same as buy process)
+/// 4. Sell RFQ confirm
+#[tauri::command]
+pub async fn node_rfq_sell_confirm(
+    state: State<'_, AppState>,
+    node_id: String,
+    execution_id: String
+) -> Result<Value, CommandError> {
+    let ctx = get_ctx(&state.store, &node_id).await?;
+    traced_node_call(
+        &state,
+        &node_id,
+        "rfq.sell.confirm",
+        None,
+        rgbldkd_http::rfq_sell_confirm(&state.http, &ctx, &execution_id),
+    )
+    .await
+}
+
+/// 5. Get detailed billing data
+#[tauri::command]
+pub async fn node_rfq_sell_context(
+    state: State<'_, AppState>,
+    node_id: String,
+    execution_id: String
+) -> Result<Value, CommandError> {
+    let ctx = get_ctx(&state.store, &node_id).await?;
+    traced_node_call(
+        &state,
+        &node_id,
+        "rfq.sell.context",
+        None,
+        rgbldkd_http::rfq_sell_context(&state.http, &ctx, &execution_id),
+    )
+    .await
+}
+
+/// 6. Confirm payment
+#[tauri::command]
+pub async fn node_rfq_sell_execute(
+    state: State<'_, AppState>,
+    node_id: String,
+    execution_id: String
+) -> Result<Value, CommandError> {
+    let ctx = get_ctx(&state.store, &node_id).await?;
+    traced_node_call(
+        &state,
+        &node_id,
+        "rfq.sell.execute",
+        None,
+        rgbldkd_http::rfq_sell_execute(&state.http, &ctx, &execution_id),
     )
     .await
 }

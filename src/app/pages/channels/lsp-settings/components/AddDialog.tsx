@@ -30,7 +30,7 @@ export default function AddDialog(props: IProps) {
   const [asset_rent_ppm_per_year, setAssetRentPpmPerYear] = useState<string>("");
   const [min_lsp_asset_balance, setMinLspAssetBalance] = useState<string>("");
   const [max_lsp_asset_balance, setMaxLspAssetBalance] = useState<string>("");
-  // const [max_client_asset_balance, setMaxClientAssetBalance] = useState<string>("0");
+  const [max_client_asset_balance, setMaxClientAssetBalance] = useState<string>("0");
 
   const updateMutation = useUpdateCurrentLspPricingMutation();
 
@@ -124,8 +124,8 @@ export default function AddDialog(props: IProps) {
       asset_rent_ppm_per_year: Number(asset_rent_ppm_per_year),
       min_lsp_asset_balance: parseNumber(min_lsp_asset_balance, precision),
       max_lsp_asset_balance: parseNumber(max_lsp_asset_balance, precision),
-      max_client_asset_balance: "0", // can not edit for now
-      "color_context": defaultRgbContextData(currentContext),
+      max_client_asset_balance: parseNumber(max_client_asset_balance, precision),
+      color_context: defaultRgbContextData(currentContext),
     }
 
     if(props.editingAssetId) {
@@ -155,7 +155,7 @@ export default function AddDialog(props: IProps) {
     setAssetRentPpmPerYear(BigInt(find.asset_rent_ppm_per_year).toString());
     setMinLspAssetBalance(formatNumber(find.min_lsp_asset_balance, precision));
     setMaxLspAssetBalance(formatNumber(find.max_lsp_asset_balance, precision));
-    // setMaxClientAssetBalance(formatNumber(find.max_client_asset_balance, precision));
+    setMaxClientAssetBalance(formatNumber(find.max_client_asset_balance, precision));
   }
 
   useEffect(() => {
@@ -212,7 +212,7 @@ export default function AddDialog(props: IProps) {
             onChange={(e) => setMaxLspAssetBalance(e.target.value)}
           />
         </Field>
-        {/* <Field>
+        <Field>
           <FieldLabel>Max client asset balance</FieldLabel>
           <Input
             className="bg-background-4"
@@ -220,7 +220,7 @@ export default function AddDialog(props: IProps) {
             value={max_client_asset_balance}
             onChange={(e) => setMaxClientAssetBalance(e.target.value)}
           />
-        </Field> */}
+        </Field>
 
         <div className="flex items-center gap-3">
           <Button
@@ -239,7 +239,7 @@ export default function AddDialog(props: IProps) {
               || !asset_rent_ppm_per_year
               || !min_lsp_asset_balance
               || !max_lsp_asset_balance
-              // || !max_client_asset_balance
+              || !max_client_asset_balance
             }
             loading={updateMutation.isPending}
             onClick={addOrEdit}

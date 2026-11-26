@@ -315,6 +315,14 @@ export const routesConfig = [
                   { title: 'Buy Channel', link: '#' }
                 ],
                 lazy: () => import("@/app/pages/channels/buy-channel-lsps2/index").then((mod) => ({ Component: mod.default }))
+              },
+              {
+                path: "rfq",
+                breadcrumb: [
+                  { title: 'Channels', link: '/dashboard/channels' },
+                  { title: 'RFQ', link: '#' }
+                ],
+                lazy: () => import("@/app/pages/channels/rfq/index").then((mod) => ({ Component: mod.default }))
               }
             ],
           },

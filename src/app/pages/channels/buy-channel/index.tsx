@@ -60,11 +60,13 @@ function LSPForm() {
   const [expiryBlocks, setExpiryBlocks] = useState(0);
   const [selectedContract, setSelectedContract] = useState<LspPricingAsset | null>(null);
   const [lspAssetBalance, setLspAssetBalance] = useState("");
+  const [clientAssetBalance, setClientAssetBalance] = useState("");
   const [publicChannel, setPublicChannel] = useState(false);
 
   const [capacityError, setCapacityError] = useState<string>("");
   const [clientBalanceError, setClientBalanceError] = useState<string>("");
   const [rgbAmountError, setRgbAmountError] = useState<string>("");
+  const [clientAssetError, setClientAssetError] = useState<string>("");
   const [expiryList, setExpiryList] = useState<{label: string, value: string}[]>([]);
 
 
@@ -99,6 +101,32 @@ function LSPForm() {
   const changeExpiryBlocks = (value: string) => {
     const month = Number(value);
     setExpiryBlocks(month * BITCOIN_MONTH_BLOCKS);
+  }
+
+  const changeClientAssetAmount = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const v = e.target.value;
+    const max = selectedContract?.max_client_asset_balance ?? '0';
+    const precision = selectedContract?.precision ?? 0;
+    if(isNaN(Number(v))) {
+      return;
+    }
+
+    if(v !== '') {
+      try {
+        const realMax = BigInt(max) / BigInt(10 ** precision);
+        const input = BigInt(v);
+
+        if(input < 0n || input > BigInt(realMax)) {
+          setClientAssetError('Asset amount must fall within the range of 0 to ' + realMax);
+        } else {
+          setClientAssetError('');
+        }
+      } catch(e) {}
+    } else {
+      setClientAssetError('');
+    }
+
+    setClientAssetBalance(v);
   }
 
   const checkOrder = () => {
@@ -158,12 +186,20 @@ function LSPForm() {
       const max = BigInt(asset.max_lsp_asset_balance) / BigInt(10 ** precision);
       const min = BigInt(asset.min_lsp_asset_balance) / BigInt(10 ** precision);
       const userInput = BigInt(lspAssetBalance);
-      if(userInput > BigInt(max)) {
+      if(userInput > max) {
         toast.error('Asset amount exceeds the limit: ' + max);
         return
       }
-      if(userInput < BigInt(min)) {
+      if(userInput < min) {
         toast.error('Asset amount is below the minimum limit: ' + min);
+        return
+      }
+
+      // check client asset balance
+      const clientMax = BigInt(asset.max_client_asset_balance) / BigInt(10 ** precision);
+      const userInputClient = BigInt(clientAssetBalance);
+      if(userInputClient > clientMax) {
+        toast.error('Asset amount exceeds the limit: ' + clientMax);
         return
       }
     }
@@ -354,7 +390,7 @@ function LSPForm() {
             <Tooltip>
               <TooltipTrigger asChild>
                 <div className="flex items-center gap-2 text-secondary-foreground">
-                  <span>Client Balance</span>
+                  <span>Client BTC Balance</span>
                   <IconHelp />
                 </div>
               </TooltipTrigger>
@@ -390,6 +426,7 @@ function LSPForm() {
         ) : null}
 
         {type === "BTC/RGB" ? (
+          <>
             <Field>
               <FieldLabel>RGB Asset</FieldLabel>
               <LspAssetSelect
@@ -397,6 +434,9 @@ function LSPForm() {
                 selectedAssetId={selectedContract?.asset_id ?? ""}
                 onChange={(contract) => setSelectedContract(contract)}
               />
+            </Field>
+            <Field>
+              <FieldLabel>LSP Asset Balance</FieldLabel>
               <Input
                 placeholder={selectedContract === null
                   ? "Amount"
@@ -408,8 +448,21 @@ function LSPForm() {
               />
               <FieldError>{rgbAmountError}</FieldError>
             </Field>
-          ) : null
-        }
+            <Field>
+              <FieldLabel>Client Asset Balance</FieldLabel>
+              <Input
+                placeholder={selectedContract === null
+                  ? "0"
+                  : `Max ${formatNumber(selectedContract?.max_client_asset_balance, selectedContract?.precision)}`
+                }
+                className="bg-background-4"
+                value={clientAssetBalance}
+                onChange={changeClientAssetAmount}
+              />
+              <FieldError>{clientAssetError}</FieldError>
+            </Field>
+          </>
+        ) : null}
 
         <Field orientation="horizontal">
           <Checkbox
@@ -455,7 +508,8 @@ function LSPForm() {
               lsp_address: selectedLsp?.address ?? '',
               expiry_blocks: expiryBlocks,
               asset_id: selectedContract?.asset_id ?? '',
-              asset_amount: lspAssetBalance,
+              lsp_asset_amount: lspAssetBalance,
+              client_asset_amount: clientAssetBalance === '' ? '0' : clientAssetBalance,
               asset_name: selectedContract?.ticker ?? '',
               asset_precision: selectedContract?.precision ?? 0,
             }}

@@ -1,9 +1,9 @@
 import { useQuery, type UseQueryOptions } from "@tanstack/react-query";
 import { queryKeys } from "./queryKeys";
-import { nodeBuyChannelDetail, nodeCurrentLspOrders, nodeCurrentLspOrdersDetail, nodeCurrentLspPricing, nodeCurrentLsps, nodeLspOptions, nodeLsps2Options, nodeQueryLspQuote } from "@/lib/commands";
+import { nodeBuyChannelDetail, nodeCurrentLspOrders, nodeCurrentLspOrdersDetail, nodeCurrentLspPricing, nodeCurrentLsps, nodeLspOptions, nodeLsps2JitChannels, nodeLsps2Options, nodeQueryLspQuote } from "@/lib/commands";
 import { mergeNodeOptions } from "./internal";
 import type { LspConnectionInfo, LspOptions, LspOrderItem, LspOrdersResponse, LspPricing, LspQuoteInfoResponse } from "@/lib/sdk/types";
-import { Lsps2OptionsResponse } from "@/lib/sdk/generated-types";
+import type { Lsps2JitChannelsResponse, Lsps2OptionsResponse } from "@/lib/sdk/generated-types";
 
 type NodeOptions<T> = Omit<UseQueryOptions<T>, "queryKey" | "queryFn"> & {
   enabled?: boolean;
@@ -99,6 +99,17 @@ export function useNodeLsps2OptionsQuery(
   return useQuery({
     queryKey: queryKeys.nodeLsps2Options(nodeId!),
     queryFn: () => nodeLsps2Options(nodeId!),
+    ...mergeNodeOptions(nodeId, options),
+  });
+}
+
+export function useNodeLsps2JitChannelsQuery(
+  nodeId: string | null | undefined,
+  options?: NodeOptions<Lsps2JitChannelsResponse>,
+) {
+  return useQuery({
+    queryKey: queryKeys.nodeLsps2JitChannels(nodeId!),
+    queryFn: () => nodeLsps2JitChannels(nodeId!),
     ...mergeNodeOptions(nodeId, options),
   });
 }

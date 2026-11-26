@@ -16,8 +16,9 @@ import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Separator } from "@/components/ui/separator";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import Crypto from "@/lib/crypto";
 import { errorToText } from "@/lib/errorToText";
-import type { LspOrdersResponse } from "@/lib/sdk/types";
+import type { Lsps1OrderResponse } from "@/lib/sdk/generated-types";
 import { useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
@@ -38,7 +39,8 @@ interface IProps {
     lsp_address: string;
     expiry_blocks: number;
     asset_id: string;
-    asset_amount: string;
+    lsp_asset_amount: string;
+    client_asset_amount: string;
     asset_name: string;
     asset_precision: number;
   }
@@ -57,7 +59,7 @@ export default function ConfirmDialog(props: IProps) {
   // Direct pay the order if the user has enough balance, otherwise redirect to the pay page
   const [directPay, setDirectPay] = useState(false);
   const btcBalanceRef = useRef<string>('0');
-  const [orderData, setOrderData] = useState<LspOrdersResponse | null>(null)
+  const [orderData, setOrderData] = useState<Lsps1OrderResponse | null>(null)
 
   const buyBtcMutation = useBuyBtcChannelMutation();
   const buyRgbMutation = useBuyRgbChannelMutation();
@@ -71,12 +73,20 @@ export default function ConfirmDialog(props: IProps) {
 
     try {
       setLoading(true);
+      const requestId = await Crypto.getInstance().hashString(
+        data.lsp_pubkey +
+        data.channel_capacity_sat +
+        data.client_balance_sat +
+        data.expiry_blocks +
+        data.public_channel
+      );
       const payload = {
         lsp_node_id: data.lsp_pubkey,
         client_balance_sat: data.client_balance_sat,
         lsp_balance_sat: (BigInt(data.channel_capacity_sat) - BigInt(data.client_balance_sat)).toString(),
         channel_expiry_blocks: data.expiry_blocks,
-        announce_channel: data.public_channel
+        announce_channel: data.public_channel,
+        client_request_id: requestId
       };
       const res = await buyBtcMutation.mutateAsync({
         nodeId: activeNodeId,
@@ -84,7 +94,7 @@ export default function ConfirmDialog(props: IProps) {
       });
       const orderId = res.order_id;
 
-      const total = res.payment.onchain.order_total_sat;
+      const total = res.payment.onchain?.order_total_sat ?? '0';
       if(BigInt(btcBalanceRef.current) > BigInt(total) + BigInt(VITE_BITCOIN_DUST)) {
         setDirectPay(true);
         setOrderData(res);
@@ -107,16 +117,27 @@ export default function ConfirmDialog(props: IProps) {
     try {
       setLoading(true);
       const precision = data.asset_precision;
+      const requestId = await Crypto.getInstance().hashString(
+        data.lsp_pubkey +
+        data.asset_id +
+        data.lsp_asset_amount +
+        data.client_asset_amount +
+        data.channel_capacity_sat +
+        data.client_balance_sat +
+        data.expiry_blocks +
+        data.public_channel
+      );
       const payload = {
         asset_id: data.asset_id,
-        lsp_asset_balance: (BigInt(data.asset_amount) * BigInt(10 ** precision)).toString(),
-        client_asset_balance: '0',
+        lsp_asset_balance: (BigInt(data.lsp_asset_amount) * BigInt(10 ** precision)).toString(),
+        client_asset_balance: (BigInt(data.client_asset_amount) * BigInt(10 ** precision)).toString(),
 
         lsp_node_id: data.lsp_pubkey,
         client_balance_sat: data.client_balance_sat,
         lsp_balance_sat: (BigInt(data.channel_capacity_sat) - BigInt(data.client_balance_sat)).toString(),
         channel_expiry_blocks: data.expiry_blocks,
-        announce_channel: data.public_channel
+        announce_channel: data.public_channel,
+        client_request_id: requestId
       };
       const res = await buyRgbMutation.mutateAsync({
         nodeId: activeNodeId,
@@ -124,7 +145,7 @@ export default function ConfirmDialog(props: IProps) {
       });
       const orderId = res.order_id;
 
-      const total = res.payment.onchain.order_total_sat;
+      const total = res.payment.onchain?.order_total_sat ?? '0';
       if(BigInt(btcBalanceRef.current) > BigInt(total) + BigInt(VITE_BITCOIN_DUST)) {
         setDirectPay(true);
         setOrderData(res);
@@ -152,10 +173,10 @@ export default function ConfirmDialog(props: IProps) {
     }
 
     try {
-      const address = orderData.payment.onchain.address;
-      const total = orderData.payment.onchain.order_total_sat;
+      const address = orderData.payment.onchain?.address ?? '';
+      const total = orderData.payment.onchain?.order_total_sat ?? '0';
       const orderId = orderData.order_id;
-      const res = await walletSendMutation.mutateAsync({
+      await walletSendMutation.mutateAsync({
         nodeId: activeNodeId,
         request: {
           address: address,
@@ -194,25 +215,34 @@ export default function ConfirmDialog(props: IProps) {
         total: (BigInt(data.onchain_cost_sat) + btc_rent_fee + client_balance_sat).toString(),
         btc_rent_fee: btc_rent_fee.toString(),
         rgb_rent_fee: '0',
-        client_balance_sat: client_balance_sat.toString()
+        client_balance_sat: client_balance_sat.toString(),
+        client_asset_fee: 0n
       }
-
     }
 
     // RGB
     // const precision = data.asset_precision;
     const rgb_rent_fee = BigInt(data.asset_unit_price_sat)
       // Not include precision
-      * BigInt(data.asset_amount)
+      * BigInt(data.lsp_asset_amount)
       * BigInt(data.asset_rent_ppm_per_year)
       / BigInt(1_000_000)
       / 12n
       * months;
+
+    const client_asset_fee = BigInt(data.asset_unit_price_sat) * BigInt(data.client_asset_amount);
+
     return {
-      total: (BigInt(data.onchain_cost_sat) + btc_rent_fee + rgb_rent_fee + client_balance_sat).toString(),
+      total: (BigInt(data.onchain_cost_sat)
+        + btc_rent_fee
+        + rgb_rent_fee
+        + client_balance_sat
+        + client_asset_fee
+      ).toString(),
       btc_rent_fee: btc_rent_fee.toString(),
       rgb_rent_fee: rgb_rent_fee.toString(),
-      client_balance_sat: client_balance_sat.toString()
+      client_balance_sat: client_balance_sat.toString(),
+      client_asset_fee: client_asset_fee
     };
   }
 
@@ -226,7 +256,7 @@ export default function ConfirmDialog(props: IProps) {
               <Input
                 className="bg-background-4"
                 readOnly
-                value={orderData?.payment.onchain.order_total_sat ?? ''}
+                value={orderData?.payment.onchain?.order_total_sat ?? ''}
               />
             </div>
           </Field>
@@ -259,7 +289,10 @@ export default function ConfirmDialog(props: IProps) {
     }
 
     const totalToPay = calculateTotalToPay();
-    const lspFee = BigInt(totalToPay.total) - BigInt(data.client_balance_sat);
+    const lspFee = BigInt(totalToPay.total)
+      - BigInt(data.client_balance_sat)
+      - totalToPay.client_asset_fee;
+    const clientAssetFee = totalToPay.client_asset_fee;
 
     return (
       <>
@@ -346,6 +379,15 @@ export default function ConfirmDialog(props: IProps) {
               }
               value={<span className="font-medium text-foreground">{lspFee.toString()} sats</span>}
             />
+            {
+              clientAssetFee !== 0n ? (
+                <Row
+                  className="text-secondary-foreground"
+                  label="Client Asset Fee"
+                  value={<span className="font-medium text-foreground">{clientAssetFee.toString()} sats</span>}
+                />
+              ) : null
+            }
           </div>
           <div className="mt-3 bg-background-3 rounded-3xl space-y-4 px-4 py-4">
             <Row
@@ -399,7 +441,7 @@ export default function ConfirmDialog(props: IProps) {
                 <Row
                   className="text-secondary-foreground"
                   label="RGB Amount"
-                  value={<span className="font-medium text-foreground">{data.asset_amount}</span>}
+                  value={<span className="font-medium text-foreground">{data.lsp_asset_amount}</span>}
                 />
               ) : null
             }

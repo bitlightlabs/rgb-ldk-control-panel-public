@@ -4,6 +4,8 @@ import IconBox from "../icons/box";
 import NodeStatus from "./NodeStatus";
 import { useNodeMainStatusQuery } from "@/app/queries";
 import { useEffect, useState } from "react";
+import { errorToText } from "@/lib/errorToText";
+import { toast } from "sonner";
 
 interface IProps {
   forceOnline?: boolean;
@@ -35,6 +37,12 @@ export default function NodeIcon({ forceOnline, name, className = '', nodeId = '
     setOnline(success)
     onStatusChange?.(nodeId, success);
   }, [statusQuery.isLoading])
+
+  useEffect(() => {
+    if (statusQuery.isError) {
+      toast.error(errorToText(statusQuery.error))
+    }
+  }, [statusQuery.isError])
 
   return (
     <div

@@ -226,7 +226,20 @@ pub fn run() {
 			commands::node_lsps2_rgb_quote,
 			commands::node_lsps2_rgb_invoice,
 			commands::node_lsps2_options,
-			commands::node_lsps2_options_update
+			commands::node_lsps2_options_update,
+			commands::node_lsps1_orders_cancel,
+			commands::node_lsps2_jit_channels,
+			// RFQ
+			commands::node_rfq_buy_prepare,
+			commands::node_rfq_buy_quote,
+			commands::node_rfq_execution,
+			commands::node_rfq_buy_confirm,
+			commands::node_rfq_buy_invoice,
+			commands::node_rfq_sell_prepare,
+			commands::node_rfq_sell_quote,
+			commands::node_rfq_sell_confirm,
+			commands::node_rfq_sell_context,
+			commands::node_rfq_sell_execute,
 		])
 		.build(tauri::generate_context!())
 		.expect("error while running tauri application");

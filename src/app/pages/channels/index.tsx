@@ -379,6 +379,14 @@ export default function ChannelsPage() {
                     <IconBuy style={{width: '20px', height: '20px'}} />
                     <span>LSPS2 Channel</span>
                   </Button>
+                  {/* <Button
+                    variant="destructive"
+                    className="rounded-full"
+                    onClick={() => nav('/dashboard/channels/rfq')}
+                  >
+                    <IconBuy style={{width: '20px', height: '20px'}} />
+                    <span>RFQ</span>
+                  </Button> */}
                 </>
               )
             }

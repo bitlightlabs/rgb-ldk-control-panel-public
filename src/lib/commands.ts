@@ -48,6 +48,9 @@ import type {
   ChannelDetailsExtendedDto,
   CloseChannelRequest,
   ListeningAddressesResponse,
+  Lsps1OrderCreateRequest,
+  Lsps1OrderResponse,
+  Lsps1RgbOrderCreateRequest,
   Lsps2InvoiceRequest,
   Lsps2InvoiceResponse,
   Lsps2OptionsDto,
@@ -1074,10 +1077,10 @@ export async function nodeUpdateCurrentLsp(nodeId: string, request: LspConnectio
 export async function nodeQueryLspQuote(nodeId: string, pubkey: string): Promise<LspQuoteInfoResponse> {
   return tauriInvoke("node_lsps1_info", { nodeId, pubkey });
 }
-export async function nodeBuyBtcChannel(nodeId: string, request: any): Promise<LspOrdersResponse> {
+export async function nodeBuyBtcChannel(nodeId: string, request: Lsps1OrderCreateRequest): Promise<Lsps1OrderResponse> {
   return tauriInvoke("node_lsps1_order", { nodeId, request });
 }
-export async function nodeBuyRGBChannel(nodeId: string, request: any): Promise<LspOrdersResponse> {
+export async function nodeBuyRGBChannel(nodeId: string, request: Lsps1RgbOrderCreateRequest): Promise<Lsps1OrderResponse> {
   return tauriInvoke("node_lsps1_rgb_order", { nodeId, request });
 }
 export async function nodeBuyChannelDetail(nodeId: string, orderId: string): Promise<LspOrdersResponse> {
@@ -1125,4 +1128,53 @@ export async function nodeLsps2Options(nodeId: string): Promise<Lsps2OptionsResp
 }
 export async function nodeLsps2OptionsUpdate(nodeId: string, request: Lsps2OptionsDto): Promise<Lsps2OptionsResponse> {
   return tauriInvoke("node_lsps2_options_update", { nodeId, request });
+}
+
+export async function nodeLsps1OrdersCancel(nodeId: string, orderId: string): Promise<any> {
+  return tauriInvoke("node_lsps1_orders_cancel", { nodeId, orderId });
+}
+
+export async function nodeLsps2JitChannels(nodeId: string): Promise<any> {
+  return tauriInvoke("node_lsps2_jit_channels", { nodeId });
+}
+
+// === RFQ ===
+export async function nodeRfqBuyPrepare(nodeId: string, request: any): Promise<any> {
+  return tauriInvoke("node_rfq_buy_prepare", { nodeId, request });
+}
+
+export async function nodeRfqBuyQuote(nodeId: string, execution_id: string): Promise<any> {
+  return tauriInvoke("node_rfq_buy_quote", { nodeId, execution_id });
+}
+
+export async function nodeRfqExecution(nodeId: string, execution_id: string): Promise<any> {
+  return tauriInvoke("node_rfq_execution", { nodeId, execution_id });
+}
+
+export async function nodeRfqBuyConfirm(nodeId: string, execution_id: string): Promise<any> {
+  return tauriInvoke("node_rfq_buy_confirm", { nodeId, execution_id });
+}
+
+export async function nodeRfqBuyInvoice(nodeId: string, execution_id: string): Promise<any> {
+  return tauriInvoke("node_rfq_buy_invoice", { nodeId, execution_id });
+}
+
+export async function nodeRfqSellPrepare(nodeId: string, request: any): Promise<any> {
+  return tauriInvoke("node_rfq_sell_prepare", { nodeId, request });
+}
+
+export async function nodeRfqSellQuote(nodeId: string, execution_id: string): Promise<any> {
+  return tauriInvoke("node_rfq_sell_quote", { nodeId, execution_id });
+}
+
+export async function nodeRfqSellConfirm(nodeId: string, execution_id: string): Promise<any> {
+  return tauriInvoke("node_rfq_sell_confirm", { nodeId, execution_id });
+}
+
+export async function nodeRfqSellContext(nodeId: string, execution_id: string): Promise<any> {
+  return tauriInvoke("node_rfq_sell_context", { nodeId, execution_id });
+}
+
+export async function nodeRfqSellExecute(nodeId: string, execution_id: string): Promise<any> {
+  return tauriInvoke("node_rfq_sell_execute", { nodeId, execution_id });
 }

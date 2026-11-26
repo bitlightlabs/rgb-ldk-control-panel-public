@@ -8,6 +8,10 @@ export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs))
 }
 
+export function sleep(ms: number) {
+  return new Promise(resolve => setTimeout(resolve, ms));
+}
+
 function buildConsignmentTemplate(base: string): string {
   const trimmed = base.trim();
   if (!trimmed) return "";

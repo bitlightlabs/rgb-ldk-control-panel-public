@@ -100,10 +100,10 @@ function RgbContent(props: {
     if(!activeNodeId) {
       return;
     }
+
     try {
       const precision = props.asset.precision ?? 0;
       const assetAmount = BigInt(props.receiveAmountRgb) * BigInt(10 ** precision);
-
       const res = await rgbQuote.mutateAsync({
         nodeId: activeNodeId,
         request: {
@@ -112,9 +112,10 @@ function RgbContent(props: {
           asset_amount: assetAmount.toString(),
           lsp_asset_balance: assetAmount.toString(),
           lsp_balance_sat: props.channelAmountSats,
-          btc_carrier_amount_msat: "354000"
+          // btc_carrier_amount_msat: "355000"
         }
       });
+
       setLsps2RgbQuoteData(res);
     } catch(e) {
       toast.error(errorToText(e))

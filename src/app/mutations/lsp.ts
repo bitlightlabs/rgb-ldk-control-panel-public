@@ -1,5 +1,5 @@
-import { nodeBuyBtcChannel, nodeBuyRGBChannel, nodeLspDelete, nodeLspOptionsUpdate, nodeLsps2Invoice, nodeLsps2OptionsUpdate, nodeLsps2Quote, nodeLsps2RgbInvoice, nodeLsps2RgbQuote, nodeUpdateCurrentLsp, nodeUpdateCurrentLspPricing } from "@/lib/commands";
-import { Lsps2InvoiceRequest, Lsps2InvoiceResponse, Lsps2OptionsDto, Lsps2OptionsResponse, Lsps2QuoteRequest, Lsps2QuoteResponse, Lsps2RgbInvoiceRequest, Lsps2RgbInvoiceResponse, Lsps2RgbQuoteRequest, Lsps2RgbQuoteResponse } from "@/lib/sdk/generated-types";
+import { nodeBuyBtcChannel, nodeBuyRGBChannel, nodeLspDelete, nodeLspOptionsUpdate, nodeLsps1OrdersCancel, nodeLsps2Invoice, nodeLsps2OptionsUpdate, nodeLsps2Quote, nodeLsps2RgbInvoice, nodeLsps2RgbQuote, nodeUpdateCurrentLsp, nodeUpdateCurrentLspPricing } from "@/lib/commands";
+import { Lsps1OrderCreateRequest, Lsps1OrderResponse, Lsps1RgbOrderCreateRequest, Lsps2InvoiceRequest, Lsps2InvoiceResponse, Lsps2OptionsDto, Lsps2OptionsResponse, Lsps2QuoteRequest, Lsps2QuoteResponse, Lsps2RgbInvoiceRequest, Lsps2RgbInvoiceResponse, Lsps2RgbQuoteRequest, Lsps2RgbQuoteResponse } from "@/lib/sdk/generated-types";
 import type { LspConnectionInfo, LspOptions } from "@/lib/sdk/types";
 import { useMutation, UseMutationOptions } from "@tanstack/react-query";
 
@@ -40,9 +40,9 @@ export function useUpdateLspMutation(
 export function useBuyBtcChannelMutation(
   options?: Omit<
     UseMutationOptions<
-      any,
+      Lsps1OrderResponse,
       Error,
-      {nodeId: string, request: any}
+      {nodeId: string, request: Lsps1OrderCreateRequest}
     >,
     "mutationFn"
   >,
@@ -57,9 +57,9 @@ export function useBuyBtcChannelMutation(
 export function useBuyRgbChannelMutation(
   options?: Omit<
     UseMutationOptions<
-      any,
+      Lsps1OrderResponse,
       Error,
-      {nodeId: string, request: any}
+      {nodeId: string, request: Lsps1RgbOrderCreateRequest}
     >,
     "mutationFn"
   >,
@@ -188,6 +188,23 @@ export function useNodeLsps2OptionsUpdateMutation(
   return useMutation({
     mutationFn: ({ nodeId, request }) =>
       nodeLsps2OptionsUpdate(nodeId, request),
+    ...options,
+  });
+}
+
+export function useNodeLspOrdersCancelMutation(
+  options?: Omit<
+    UseMutationOptions<
+      any,
+      Error,
+      {nodeId: string, orderId: string}
+    >,
+    "mutationFn"
+  >,
+) {
+  return useMutation({
+    mutationFn: ({ nodeId, orderId }) =>
+      nodeLsps1OrdersCancel(nodeId, orderId),
     ...options,
   });
 }

@@ -143,13 +143,17 @@ export interface LspOrdersResponse {
 
 export interface LspOptions {
   service: {
+    accept_new_orders: boolean,
     auto_close_expired_channels: boolean,
     bolt11_invoice_expiry_secs: number,
     channel_expiry_grace_blocks: number,
     late_deposit_refund_window_secs: string,
     max_fulfill_retries: number,
     min_onchain_payment_confirmations: number,
-    require_token: null
+    require_token: null,
+    max_unpaid_orders_per_peer: number
+    max_unpaid_orders_total: number
+    force_close_after_blocks: number
   },
   supported_options: {
     max_channel_balance_sat: string

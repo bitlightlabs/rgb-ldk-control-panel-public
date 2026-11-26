@@ -18,7 +18,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Field, FieldLabel } from "@/components/ui/field";
-import { ComplexInput } from "@/components/ui/input";
+import { ComplexInput, Input } from "@/components/ui/input";
 import {
   Select,
   SelectContent,
@@ -30,7 +30,7 @@ import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   useChannelOpenMutation,
 } from "@/app/mutations";
-import { useNodeMainPeersQuery, useNodeRgbContractsQuery } from "@/app/queries";
+import { useNodeMainPeersQuery } from "@/app/queries";
 import { errorToText } from "@/lib/errorToText";
 import { defaultRgbContextData, formatAddress, selectLargestAssetUtxo } from "@/lib/utils";
 import { useRef, useState } from "react";
@@ -44,8 +44,6 @@ import type { PeerDetailsDto, RgbContractDto } from "@/lib/sdk/generated-types";
 
 const MIN_RGB_CHANNEL_SATS = 2_000n;
 const MIN_CHANNEL_RESERVE = 2_000n;
-
-
 
 export default function OpenChannel() {
   const nav = useNavigate();
@@ -93,6 +91,7 @@ function Trigger(props: {page: string}) {
 function BtcForm(props: {peers: PeerDetailsDto[]}) {
   const [review, setReview] = useState(false);
   const [channelAmountSats, setChannelAmountSats] = useState("")
+  const [pushToCounterpartySats, setPushToCounterpartySats] = useState("")
   const [peerNodePubkey, setPeerNodePubkey] = useState("");
   const [peerNodeAddress, setPeerNodeAddress] = useState("");
   const [announce, setAnnounce] = useState("0");
@@ -149,7 +148,9 @@ function BtcForm(props: {peers: PeerDetailsDto[]}) {
       address: peerNodeAddress.trim(),
       channel_amount_sats: channelAmountSats.trim(),
       announce: announce === "1",
-      push_to_counterparty_msat: '0',
+      push_to_counterparty_msat: pushToCounterpartySats
+        ? (BigInt(pushToCounterpartySats) * 1000n).toString()
+        : '0',
       rgb: undefined,
     };
     console.log("Open Channel Data:", req);
@@ -192,6 +193,18 @@ function BtcForm(props: {peers: PeerDetailsDto[]}) {
             placeholder="0"
             value={channelAmountSats}
             onChange={(e) => setChannelAmountSats(e.currentTarget.value)}
+          />
+        </Field>
+
+        {/* Push btc */}
+        <Field className="mt-8">
+          <FieldLabel>Push To Counterparty Sats</FieldLabel>
+          <Input
+            className="bg-background-4"
+            slot={<span>sats</span>}
+            placeholder="0"
+            value={pushToCounterpartySats}
+            onChange={(e) => setPushToCounterpartySats(e.currentTarget.value)}
           />
         </Field>
 
@@ -283,7 +296,17 @@ function BtcForm(props: {peers: PeerDetailsDto[]}) {
             <div className="text-[17px] mt-1 font-medium">
               {channelAmountSats} sats
             </div>
+            <div>
+              <div className="h-[1px] bg-background-3 my-4"></div>
+              <div className="h-[18px] text-sm text-secondary-foreground">
+                Push To Counterparty Sats
+              </div>
+              <div className="text-[17px] mt-1 font-medium">
+                {pushToCounterpartySats} sats
+              </div>
+            </div>
           </div>
+          
           <div className="bg-background-3 rounded-2xl p-4">
             <div className="h-5 text-base flex justify-between items-center">
               <div className="text-secondary-foreground">Funding Source</div>
@@ -333,12 +356,13 @@ function BtcForm(props: {peers: PeerDetailsDto[]}) {
 function RGBForm(props: {peers: PeerDetailsDto[]}) {
   const [review, setReview] = useState(false);
   const [opening, setOpening] = useState(false);
-  const [pushToCounterpartySats, setPushToCounterpartySats] = useState("0")
+  const [pushToCounterpartySats, setPushToCounterpartySats] = useState("")
   const [channelAmountSats, setChannelAmountSats] = useState("")
   const [peerNodePubkey, setPeerNodePubkey] = useState("");
   const [peerNodeAddress, setPeerNodeAddress] = useState("");
   const [announce, setAnnounce] = useState("0");
   const [rgbAssetAmount, setRgbAssetAmount] = useState("");
+  const [pushAssetAmount, setPushAssetAmount] = useState("")
   const [selectedContract, setSelectedContract] = useState<RgbContractDto | null>(null);
   const rgbUtxoBalance = useRef("0");
 
@@ -347,9 +371,9 @@ function RGBForm(props: {peers: PeerDetailsDto[]}) {
   const activeNodeId = currentContext?.node_id;
   const peerList = props.peers;
 
-  const rgbContractsQuery = useNodeRgbContractsQuery(activeNodeId, {
-    refetchInterval: false,
-  });
+  // const rgbContractsQuery = useNodeRgbContractsQuery(activeNodeId, {
+  //   refetchInterval: false,
+  // });
 
   const openMutation = useChannelOpenMutation();
 
@@ -448,7 +472,8 @@ function RGBForm(props: {peers: PeerDetailsDto[]}) {
           contract_id: selectedContract.contract_id,
           asset_amount: parseNumber(rgbAssetAmount, precision),
           color_context_data: defaultRgbContextData(currentContext),
-          funding_utxo_policy: policy
+          funding_utxo_policy: policy,
+          push_asset_amount: pushAssetAmount === '' ? '0' : parseNumber(pushAssetAmount, precision)
         }
       };
 
@@ -507,6 +532,16 @@ function RGBForm(props: {peers: PeerDetailsDto[]}) {
           />
         </Field>
 
+        <Field className="mt-8">
+          <FieldLabel>Push Asset Amount</FieldLabel>
+          <Input
+            className="bg-background-4"
+            placeholder="0"
+            value={pushAssetAmount}
+            onChange={(e) => setPushAssetAmount(e.currentTarget.value)}
+          />
+        </Field>
+
         {/* Capacity */}
         <Field className="mt-8">
           <FieldLabel>Increase Receiving Capacity</FieldLabel>
@@ -541,11 +576,21 @@ function RGBForm(props: {peers: PeerDetailsDto[]}) {
           />
         </Field>
 
+        {/* Push btc */}
+        <Field className="mt-8">
+          <FieldLabel>Push To Counterparty Sats</FieldLabel>
+          <Input
+            className="bg-background-4"
+            slot={<span>sats</span>}
+            placeholder="0"
+            value={pushToCounterpartySats}
+            onChange={(e) => setPushToCounterpartySats(e.currentTarget.value)}
+          />
+        </Field>
+
         <Field className="mt-8">
           <FieldLabel>Choose Channel Peer</FieldLabel>
-          <Select
-            onValueChange={selectLocalPeer}
-          >
+          <Select onValueChange={selectLocalPeer}>
             <SelectTrigger className="bg-background-4">
               <SelectValue placeholder="Select Peer" />
             </SelectTrigger>
@@ -622,17 +667,34 @@ function RGBForm(props: {peers: PeerDetailsDto[]}) {
                 <div className="text-[17px] mt-1 font-medium">
                   {channelAmountSats} sats
                 </div>
+                <div>
+                  <div className="h-[1px] bg-background-3 my-4"></div>
+                  <div className="h-[18px] text-sm text-secondary-foreground">
+                    Push To Counterparty Sats
+                  </div>
+                  <div className="text-[17px] mt-1 font-medium">
+                    {pushToCounterpartySats} sats
+                  </div>
+                </div>
 
                 {selectedContract ? (
-                  <>
+                  <div>
                     <div className="h-[1px] bg-background-3 my-4"></div>
                     <div className="h-[18px] text-sm text-secondary-foreground">
-                      Initial RGB Deposit
+                      Initial Asset Deposit
                     </div>
                     <div className="text-[17px] mt-1 font-medium">
                       {rgbAssetAmount} {selectedContract?.name}
                     </div>
-                  </>
+
+                    <div className="h-[1px] bg-background-3 my-4"></div>
+                    <div className="h-[18px] text-sm text-secondary-foreground">
+                      Push Asset Amount
+                    </div>
+                    <div className="text-[17px] mt-1 font-medium">
+                      {pushAssetAmount} {selectedContract?.name}
+                    </div>
+                  </div>
                 ) : null}
               </div>
               <div className="bg-background-3 rounded-2xl p-4">

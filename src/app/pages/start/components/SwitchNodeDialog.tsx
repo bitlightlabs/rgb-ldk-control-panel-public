@@ -4,6 +4,9 @@ import NetworkMeta from "./NetworkMeta";
 import type { NodeContext } from "@/lib/domain";
 import { useNavigate } from "react-router-dom";
 import { useNodeMainStatusQuery } from "@/app/queries";
+import { useEffect } from "react";
+import { toast } from "sonner";
+import { errorToText } from "@/lib/errorToText";
 
 interface IProps {
   nodeId: string
@@ -21,6 +24,12 @@ export default function SwitchNodeDialog(props: IProps) {
     nav(`/unlock?node_id=${props.nodeId}&show_back=1`)
     props.onClose();
   }
+
+  useEffect(() => {
+    if (statusQuery.isError) {
+      toast.error(errorToText(statusQuery.error))
+    }
+  }, [statusQuery.isError])
 
   const context = props.contexts.find((v) => v.node_id === props.nodeId)
 
