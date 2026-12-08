@@ -1,12 +1,13 @@
 import { useMutation, UseMutationOptions } from "@tanstack/react-query";
-import { nodeRfqBuyConfirm, nodeRfqBuyInvoice, nodeRfqBuyPrepare, nodeRfqBuyQuote, nodeRfqSellConfirm, nodeRfqSellContext, nodeRfqSellExecute, nodeRfqSellPrepare, nodeRfqSellQuote } from "../../lib/commands";
+import { nodeRfqBuyConfirm, nodeRfqBuyInvoice, nodeRfqBuyPrepare, nodeRfqBuyQuote, nodeRfqExecutionCancel, nodeRfqMakerPolicyUpdate, nodeRfqSellConfirm, nodeRfqSellContext, nodeRfqSellExecute, nodeRfqSellPrepare, nodeRfqSellQuote } from "../../lib/commands";
+import { RfqBuyInvoiceDto, RfqBuyPreparationDto, RfqExecutionDto, RfqMakerPolicyResponse, RfqPrepareBuyRequest, RfqSellPaymentContextDto, RfqSellPreparationDto, RfqSellPrepareRequest, RfqSetMakerPolicyRequest } from "@/lib/sdk/generated-types";
 
 export function useNodeRfqBuyPrepareMutation(
   options?: Omit<
     UseMutationOptions<
-      any,
+      RfqBuyPreparationDto,
       Error,
-      {nodeId: string, request: any}
+      {nodeId: string, request: RfqPrepareBuyRequest}
     >,
     "mutationFn"
   >,
@@ -21,7 +22,7 @@ export function useNodeRfqBuyPrepareMutation(
 export function useNodeRfqBuyQuoteMutation(
   options?: Omit<
     UseMutationOptions<
-      any,
+      RfqExecutionDto,
       Error,
       {nodeId: string, executionId: string}
     >,
@@ -38,7 +39,7 @@ export function useNodeRfqBuyQuoteMutation(
 export function useNodeRfqBuyConfirmMutation(
   options?: Omit<
     UseMutationOptions<
-      any,
+      RfqExecutionDto,
       Error,
       {nodeId: string, executionId: string}
     >,
@@ -55,7 +56,7 @@ export function useNodeRfqBuyConfirmMutation(
 export function useNodeRfqBuyInvoiceMutation(
   options?: Omit<
     UseMutationOptions<
-      any,
+      RfqBuyInvoiceDto,
       Error,
       {nodeId: string, executionId: string}
     >,
@@ -72,9 +73,9 @@ export function useNodeRfqBuyInvoiceMutation(
 export function useNodeRfqSellPrepareMutation(
   options?: Omit<
     UseMutationOptions<
-      any,
+      RfqSellPreparationDto,
       Error,
-      {nodeId: string, request: any}
+      {nodeId: string, request: RfqSellPrepareRequest}
     >,
     "mutationFn"
   >,
@@ -89,7 +90,7 @@ export function useNodeRfqSellPrepareMutation(
 export function useNodeRfqSellQuoteMutation(
   options?: Omit<
     UseMutationOptions<
-      any,
+      RfqExecutionDto,
       Error,
       {nodeId: string, executionId: string}
     >,
@@ -106,7 +107,7 @@ export function useNodeRfqSellQuoteMutation(
 export function useNodeRfqSellConfirmMutation(
   options?: Omit<
     UseMutationOptions<
-      any,
+      RfqExecutionDto,
       Error,
       {nodeId: string, executionId: string}
     >,
@@ -123,7 +124,7 @@ export function useNodeRfqSellConfirmMutation(
 export function useNodeRfqSellContextMutation(
   options?: Omit<
     UseMutationOptions<
-      any,
+      RfqSellPaymentContextDto,
       Error,
       {nodeId: string, executionId: string}
     >,
@@ -140,7 +141,7 @@ export function useNodeRfqSellContextMutation(
 export function useNodeRfqSellExecuteMutation(
   options?: Omit<
     UseMutationOptions<
-      any,
+      RfqExecutionDto,
       Error,
       {nodeId: string, executionId: string}
     >,
@@ -150,6 +151,40 @@ export function useNodeRfqSellExecuteMutation(
   return useMutation({
     mutationFn: ({ nodeId, executionId }) =>
       nodeRfqSellExecute(nodeId, executionId),
+    ...options,
+  });
+}
+
+export function useNodeRfqMakerPolicyUpdateMutation(
+  options?: Omit<
+    UseMutationOptions<
+      RfqMakerPolicyResponse,
+      Error,
+      {nodeId: string, request: RfqSetMakerPolicyRequest}
+    >,
+    "mutationFn"
+  >,
+) {
+  return useMutation({
+    mutationFn: ({ nodeId, request }) =>
+      nodeRfqMakerPolicyUpdate(nodeId, request),
+    ...options,
+  });
+}
+
+export function useNodeRfqExecutionCancelMutation(
+  options?: Omit<
+    UseMutationOptions<
+      RfqExecutionDto,
+      Error,
+      {nodeId: string, executionId: string}
+    >,
+    "mutationFn"
+  >,
+) {
+  return useMutation({
+    mutationFn: ({ nodeId, executionId }) =>
+      nodeRfqExecutionCancel(nodeId, executionId),
     ...options,
   });
 }

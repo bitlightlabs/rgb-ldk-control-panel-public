@@ -41,7 +41,7 @@ export default function MakerSelect(props: IProps) {
       onValueChange={changeMaker}
     >
       <SelectTrigger className="bg-background-4">
-        <span>{selectedLsp?.address ?? "Select an LSP"}</span>
+        <span>{selectedLsp?.address ?? "Select A Maker"}</span>
       </SelectTrigger>
       <SelectContent>
         <SelectGroup className="space-y-2">

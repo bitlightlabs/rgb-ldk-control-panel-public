@@ -240,6 +240,10 @@ pub fn run() {
 			commands::node_rfq_sell_confirm,
 			commands::node_rfq_sell_context,
 			commands::node_rfq_sell_execute,
+			commands::node_rfq_executions,
+			commands::node_rfq_execution_cancel,
+			commands::node_rfq_maker_policy,
+			commands::node_rfq_maker_policy_update,
 		])
 		.build(tauri::generate_context!())
 		.expect("error while running tauri application");

@@ -41,17 +41,19 @@ export default function LspSettingsPage() {
     <ContentWrapper className="mb-10 w-full">
       <ContentHeader title="LSP Settings" onBack={() => nav(-1)} />
       <Content>
-        <form className="space-y-8">
-          <Tabs value={type} onValueChange={setType as any}>
-            <TabsList className="h-10 px-1 py-1 inline-flex bg-background gap-1 rounded-full">
-              <TabsCustomerTrigger page="Base" />
-              <TabsCustomerTrigger page="Assets" />
-              <TabsCustomerTrigger page="LSPS1" />
-              <TabsCustomerTrigger page="LSPS1 Orders" />
-              <TabsCustomerTrigger page="LSPS2" />
-              <TabsCustomerTrigger page="LSPS2 Orders" />
-            </TabsList>
-          </Tabs>
+        <div className="space-y-8">
+          <div className="overflow-x-auto">
+            <Tabs value={type} onValueChange={setType as any}>
+              <TabsList className="h-10 px-1 py-1 inline-flex bg-background gap-1 rounded-full">
+                <TabsCustomerTrigger page="Base" />
+                <TabsCustomerTrigger page="Assets" />
+                <TabsCustomerTrigger page="LSPS1" />
+                <TabsCustomerTrigger page="LSPS1 Orders" />
+                <TabsCustomerTrigger page="LSPS2" />
+                <TabsCustomerTrigger page="LSPS2 Orders" />
+              </TabsList>
+            </Tabs>
+          </div>
 
           {
             type === "Base"
@@ -74,7 +76,7 @@ export default function LspSettingsPage() {
                   )
               )
           }
-        </form>
+        </div>
       </Content>
     </ContentWrapper>
   )

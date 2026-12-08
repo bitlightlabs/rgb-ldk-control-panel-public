@@ -1,29 +1,34 @@
 import AssetAvatar from "@/app/components/AssetAvatar";
 import Row from "@/app/components/Row";
-import { useNodeRfqBuyConfirmMutation, useNodeRfqBuyInvoiceMutation } from "@/app/mutations/rfq";
+import { useNodeRfqBuyConfirmMutation } from "@/app/mutations/rfq";
 import { useContextStore } from "@/app/stores/contextStore";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { errorToText } from "@/lib/errorToText";
-import { sleep } from "@/lib/utils";
-import { useRef, useState } from "react";
+import { formatNumber } from "@/lib/number";
+import type {  RfqTermsDto } from "@/lib/sdk/generated-types";
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 
 interface IProps {
   executionId: string
+  quoteTerms: RfqTermsDto
+  assetName: string;
+  assetPrecision: number;
   onClose: () => void;
 }
 export default function BuyDialog(props: IProps) {
+  const { quoteTerms, assetName, assetPrecision } = props;
+  const nav = useNavigate();
   const currentContext = useContextStore((s) => s.currentContext);
   const activeNodeId = currentContext?.node_id;
   const [loading, setLoading] = useState(false);
-  const btcBalanceRef = useRef<string>('0');
 
   const nodeRfqBuyConfirmMutation = useNodeRfqBuyConfirmMutation();
-  const nodeRfqBuyInvoiceMutation = useNodeRfqBuyInvoiceMutation();
 
   const pay = async () => {
-    if(!activeNodeId) {
+    if(!props.executionId) {
       return;
     }
 
@@ -35,24 +40,10 @@ export default function BuyDialog(props: IProps) {
         nodeId: activeNodeId!,
         executionId: props.executionId
       });
-      await sleep(2000);
 
-      // 2. Show invoice
-      let invoice: string = "";
-      for (let i = 0; i < 30; i++) {
-        const invRes = await nodeRfqBuyInvoiceMutation.mutateAsync({
-          nodeId: activeNodeId!,
-          executionId: props.executionId
-        });
-        if (invRes.status === 200) {
-          invoice = invRes.data.invoice;
-          break;
-        }
-        await sleep(2000);
-      }
-
+      nav('/dashboard/channels/rfq/buy-invoice?execution_id=' + props.executionId)
     } catch(e) {
-      toast.error(errorToText(e));
+      toast.error(errorToText(e))
     } finally {
       setLoading(false);
     }
@@ -69,7 +60,9 @@ export default function BuyDialog(props: IProps) {
           <div>
             <label className="text-xs text-secondary-foreground">Total To Pay</label>
             <div className="mt-2 leading-10">
-              <span className="text-[34px] font-bold">1000</span>
+              <span className="text-[34px] font-bold">
+                {formatNumber(quoteTerms.invoice_amount_msat, 3)}
+              </span>
               <span className="text-xl font-bold ml-1">sats</span>
             </div>
           </div>
@@ -84,14 +77,16 @@ export default function BuyDialog(props: IProps) {
           <div>
             <label className="text-xs text-secondary-foreground">Receive</label>
             <div className="mt-2 leading-10">
-              <span className="text-[34px] font-bold">5000</span>
-              <span className="text-xl font-bold ml-1">RGB</span>
+              <span className="text-[34px] font-bold">
+                {formatNumber(quoteTerms.rgb_amount, assetPrecision)}
+              </span>
+              <span className="text-xl font-bold ml-1">{assetName}</span>
             </div>
           </div>
           <div>
             <AssetAvatar
               className="w-10 h-10"
-              name="AAA"
+              name={assetName}
             />
           </div>
         </div>
@@ -100,17 +95,20 @@ export default function BuyDialog(props: IProps) {
           <div className="bg-background-3 rounded-3xl space-y-4 px-4 py-4">
             <Row
               className="text-secondary-foreground"
-              label="Carrier"
-              value={<span className="font-medium text-foreground">2000 msats</span>}
+              label="Expires Time"
+              value={<span className="font-medium text-foreground">
+                {new Date(Number(quoteTerms.accept_before_unix_ms)).toLocaleString()}
+              </span>}
             />
             <Row
               className="text-secondary-foreground"
-              label="Expiry"
-              value={<span className="font-medium text-foreground">24h</span>}
+              label="Carrier"
+              value={<span className="font-medium text-foreground">
+                {formatNumber(quoteTerms.carrier_msat, 3)} sats
+              </span>}
             />
           </div>
         </div>
-
         <div className="flex items-center gap-3">
           <Button
             variant="destructive"
@@ -123,6 +121,7 @@ export default function BuyDialog(props: IProps) {
             variant="white"
             size="lg"
             className="w-full rounded-full"
+            loading={loading}
             onClick={pay}
           >Confirm</Button>
         </div>

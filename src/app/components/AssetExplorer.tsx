@@ -72,12 +72,16 @@ export function AssetExplorer() {
         <div className="flex justify-between h-[22px] items-center px-3">
           <span className="font-medium">RGB Assets</span>
           <div>
-            <Button
-              variant="ghost"
-              size="sm"
-              className="rounded-full"
-              onClick={() => setShowIssue(true)}
-            >Issue Asset</Button>
+            {
+              import.meta.env.DEV ? (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="rounded-full"
+                  onClick={() => setShowIssue(true)}
+                >Issue Asset</Button>
+              ) : null
+            }
           </div>
         </div>
         {isInitialLoading ? (

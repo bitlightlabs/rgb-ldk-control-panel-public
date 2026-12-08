@@ -8,11 +8,13 @@ type SetupState = {
     mnemonic: string;
     passwordHash: string;
     isLsp: boolean;
+    isMaker: boolean;
     setNetwork: (network: Net) => void;
     setAccountName: (name: string) => void;
     setMnemonic: (mnemonic: string) => void;
     setPasswordHash: (hash: string) => void;
     setIsLsp: (isLsp: boolean) => void;
+    setIsMaker: (isMaker: boolean) => void;
     resetSetup: () => void;
 };
 
@@ -25,10 +27,12 @@ export const useSetupStore = create<SetupState>()((set) => ({
     mnemonic: "",
     passwordHash: "",
     isLsp: false,
+    isMaker: false,
     setIsLsp: (isLsp) => set({ isLsp }),
     setNetwork: (network) => set({ network }),
     setAccountName: (name) => set({ accountName: name }),
     setMnemonic: (mnemonic) => set({ mnemonic }),
     setPasswordHash: (hash) => set({ passwordHash: hash }),
-    resetSetup: () => set({ network: "regtest", accountName: "", mnemonic: "", passwordHash: "", isLsp: false }),
+    setIsMaker: (isMaker) => set({ isMaker }),
+    resetSetup: () => set({ network: "regtest", accountName: "", mnemonic: "", passwordHash: "", isLsp: false, isMaker: false }),
 }));

@@ -309,6 +309,14 @@ export const routesConfig = [
                 lazy: () => import("@/app/pages/channels/lsp-settings/index").then((mod) => ({ Component: mod.default }))
               },
               {
+                path: "maker-settings",
+                breadcrumb: [
+                  { title: 'Channels', link: '/dashboard/channels' },
+                  { title: 'Maker Settings', link: '#' }
+                ],
+                lazy: () => import("@/app/pages/channels/maker-settings/index").then((mod) => ({ Component: mod.default }))
+              },
+              {
                 path: "buy-lsps2",
                 breadcrumb: [
                   { title: 'Channels', link: '/dashboard/channels' },
@@ -323,6 +331,24 @@ export const routesConfig = [
                   { title: 'RFQ', link: '#' }
                 ],
                 lazy: () => import("@/app/pages/channels/rfq/index").then((mod) => ({ Component: mod.default }))
+              },
+              {
+                path: "rfq/buy-invoice",
+                breadcrumb: [
+                  { title: 'Channels', link: '/dashboard/channels' },
+                  { title: 'RFQ', link: '/dashboard/channels/rfq' },
+                  { title: 'Invoice', link: '#' }
+                ],
+                lazy: () => import("@/app/pages/channels/rfq/buy-invoice").then((mod) => ({ Component: mod.default }))
+              },
+              {
+                path: "rfq/sell-done",
+                breadcrumb: [
+                  { title: 'Channels', link: '/dashboard/channels' },
+                  { title: 'RFQ', link: '/dashboard/channels/rfq' },
+                  { title: 'Sell Done', link: '#' }
+                ],
+                lazy: () => import("@/app/pages/channels/rfq/sell-done").then((mod) => ({ Component: mod.default }))
               }
             ],
           },

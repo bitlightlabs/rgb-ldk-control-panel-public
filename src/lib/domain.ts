@@ -25,6 +25,7 @@ export type NodeContext = {
   image?: string | null;
   esplora_url: string;
   is_lsp: boolean;
+  is_maker: boolean
 };
 
 export type ControlStatusDto = {
@@ -68,6 +69,7 @@ export type BootstrapLocalNodeRequest = {
   network?: BitcoinNetwork;
   esploraUrl?: string;
   isLsp?: boolean;
+  isMaker?: boolean;
 };
 
 export type BootstrapLocalEnvironmentNode = {

@@ -50,7 +50,6 @@ ReactDOM.createRoot(document.getElementById("root") as HTMLElement).render(
   // </React.StrictMode>
 );
 
-
 getCurrentWindow().onCloseRequested((event) => {
   event.preventDefault();
   globalThis.dispatchEvent(new CustomEvent('@app-close-requested'));

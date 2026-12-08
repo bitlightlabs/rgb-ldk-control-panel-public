@@ -14,6 +14,7 @@ export type UserContext = Pick<NodeContext,
   | 'image'
   | 'esplora_url'
   | 'is_lsp'
+  | 'is_maker'
 >;
 
 // This store is new and will replace nodeStore in the future
@@ -36,7 +37,8 @@ function filterContext(context: NodeContext | null): UserContext | null {
     network: context.network,
     image: context.image,
     esplora_url: context.esplora_url,
-    is_lsp: context.is_lsp
+    is_lsp: context.is_lsp,
+    is_maker: context.is_maker
   }
 }
 

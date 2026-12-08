@@ -1241,8 +1241,10 @@ struct NodeRunSpec<'a> {
     control_port: u16,
     p2p_port: u16,
     is_lsp: bool,
+    is_maker: bool,
     lsps1_service_config: &'a Path,
     lsps2_service_config: &'a Path,
+    rfq_maker_policy_config: &'a Path,
 }
 
 /// Idempotently start a long-running rgbldkd daemon container.
@@ -1337,6 +1339,12 @@ async fn spawn_node_run_container(
             "type=bind,src={},dst=/run/secrets/lsps2_service_config.json,readonly",
             spec.lsps2_service_config.display()
         ),
+        "--mount".to_string(),
+        format!(
+            "type=bind,src={},dst=/run/secrets/rfq_maker_policy_config.json,readonly",
+            spec.rfq_maker_policy_config.display()
+        ),
+
         spec.image.to_string(),
         "rgbldkd".to_string(),
         "run".to_string(),
@@ -1377,6 +1385,12 @@ async fn spawn_node_run_container(
         // lsps2 service config
         run_args.push("--lsps2-service-config".to_string());
         run_args.push("/run/secrets/lsps2_service_config.json".to_string());
+    }
+
+    if spec.is_maker {
+        // rfq maker policy config
+        run_args.push("--rfq-maker-policy-config".to_string());
+        run_args.push("/run/secrets/rfq_maker_policy_config.json".to_string());
     }
 
     let _ = state
@@ -1436,6 +1450,7 @@ async fn prepare_node_resources_inner(
     control_api_port: Option<u16>,
     p2p_port: Option<u16>,
     is_lsp: Option<bool>,
+    is_maker: Option<bool>,
 ) -> Result<NodeContext, CommandError> {
     let env = docker_environment().await?;
     if !env.installed {
@@ -1567,6 +1582,7 @@ async fn prepare_node_resources_inner(
     let data_volume_name = format!("rgbldk_node_data_{}", dir_key.replace('-', "_"));
     let lsps1_service_config = secrets_dir.join("lsps1_service_config.json");
     let lsps2_service_config = secrets_dir.join("lsps2_service_config.json");
+    let rfq_maker_policy_config = secrets_dir.join("rfq_maker_policy_config.json");
 
     ensure_secret_file(&http_token, 16)?;
     ensure_secret_file(&control_http_token, 16)?;
@@ -1592,6 +1608,18 @@ async fn prepare_node_resources_inner(
             "min_payment_size_msat": 10000000,
             "max_payment_size_msat": 1000000000,
             "unpaid_channel_close_secs": 86400
+        })).map_err(|_| CommandError::Io)?,
+    )?;
+    ensure_json_file(
+        &rfq_maker_policy_config,
+        &serde_json::to_string_pretty(&serde_json::json!({
+            "asset_rates": {},
+            "carrier_msat": "5000000",
+            "quote_ttl_ms": "180000",
+            "execution_window_ms": "300000",
+            "height_margin": 40,
+            "final_cltv_delta": 40,
+            "maker_cltv_delta": 144,
         })).map_err(|_| CommandError::Io)?,
     )?;
 
@@ -1621,6 +1649,7 @@ async fn prepare_node_resources_inner(
         image: Some(image),
         esplora_url: Some(resolved_esplora_url),
         is_lsp: is_lsp.unwrap_or(false),
+        is_maker: is_maker.unwrap_or(false),
     })
 }
 
@@ -1654,6 +1683,7 @@ pub async fn prepare_node_resources(
     control_api_port: Option<u16>,
     p2p_port: Option<u16>,
     is_lsp: Option<bool>,
+    is_maker: Option<bool>,
 ) -> Result<NodeContext, CommandError> {
     let context = prepare_node_resources_inner(
         &state,
@@ -1666,6 +1696,7 @@ pub async fn prepare_node_resources(
         control_api_port,
         p2p_port,
         is_lsp,
+        is_maker,
     )
     .await?;
     state.store.upsert(context.clone()).await?;
@@ -1794,6 +1825,7 @@ async fn bootstrap_local_node_after_prepare(
     );
     let lsps1_service_config = secrets_dir.join("lsps1_service_config.json");
     let lsps2_service_config = secrets_dir.join("lsps2_service_config.json");
+    let rfq_maker_policy_config = secrets_dir.join("rfq_maker_policy_config.json");
 
     let resolved_control_port = context
         .control_api_base_url
@@ -1834,8 +1866,10 @@ async fn bootstrap_local_node_after_prepare(
         control_port: resolved_control_port,
         p2p_port: resolved_p2p_port,
         is_lsp: context.is_lsp,
+        is_maker: context.is_maker,
         lsps1_service_config: &lsps1_service_config,
         lsps2_service_config: &lsps2_service_config,
+        rfq_maker_policy_config: &rfq_maker_policy_config,
     };
 
     if container_state(&container_name) == ContainerState::Absent {
@@ -3520,6 +3554,7 @@ pub async fn node_run_cli(
     let keystore_passphrase = secrets_dir.join("keystore.passphrase");
     let lsps1_service_config = secrets_dir.join("lsps1_service_config.json");
     let lsps2_service_config = secrets_dir.join("lsps2_service_config.json");
+    let rfq_maker_policy_config = secrets_dir.join("rfq_maker_policy_config.json");
 
     for (label, path) in [
         ("http.token", &http_token),
@@ -3527,6 +3562,7 @@ pub async fn node_run_cli(
         ("keystore.passphrase", &keystore_passphrase),
         ("lsps1_service_config.json", &lsps1_service_config),
         ("lsps2_service_config.json", &lsps2_service_config),
+        ("rfq_maker_policy_config.json", &rfq_maker_policy_config),
     ] {
         if !path.exists() {
             return Err(CommandError::BadRequest {
@@ -3589,8 +3625,10 @@ pub async fn node_run_cli(
             control_port,
             p2p_port,
             is_lsp: ctx.is_lsp,
+            is_maker: ctx.is_maker,
             lsps1_service_config: &lsps1_service_config,
             lsps2_service_config: &lsps2_service_config,
+            rfq_maker_policy_config: &rfq_maker_policy_config,
         },
     )
     .await?;
@@ -5973,6 +6011,76 @@ pub async fn node_rfq_sell_execute(
         "rfq.sell.execute",
         None,
         rgbldkd_http::rfq_sell_execute(&state.http, &ctx, &execution_id),
+    )
+    .await
+}
+
+/// RFQ order list
+#[tauri::command]
+pub async fn node_rfq_executions(
+    state: State<'_, AppState>,
+    node_id: String,
+) -> Result<Value, CommandError> {
+    let ctx = get_ctx(&state.store, &node_id).await?;
+    traced_node_call(
+        &state,
+        &node_id,
+        "rfq.executions",
+        None,
+        rgbldkd_http::rfq_executions(&state.http, &ctx),
+    )
+    .await
+}
+
+/// Cancel an RFQ execution by its ID
+#[tauri::command]
+pub async fn node_rfq_execution_cancel(
+    state: State<'_, AppState>,
+    node_id: String,
+    execution_id: String
+) -> Result<Value, CommandError> {
+    let ctx = get_ctx(&state.store, &node_id).await?;
+    traced_node_call(
+        &state,
+        &node_id,
+        "rfq.execution.cancel",
+        None,
+        rgbldkd_http::rfq_execution_cancel(&state.http, &ctx, &execution_id),
+    )
+    .await
+}
+
+/// Get the RFQ maker policy
+#[tauri::command]
+pub async fn node_rfq_maker_policy(
+    state: State<'_, AppState>,
+    node_id: String,
+) -> Result<Value, CommandError> {
+    let ctx = get_ctx(&state.store, &node_id).await?;
+    traced_node_call(
+        &state,
+        &node_id,
+        "rfq.maker.policy",
+        None,
+        rgbldkd_http::rfq_maker_policy(&state.http, &ctx),
+    )
+    .await
+}
+
+/// Update the RFQ maker policy
+#[tauri::command]
+pub async fn node_rfq_maker_policy_update(
+    state: State<'_, AppState>,
+    node_id: String,
+    policy: Value,
+) -> Result<Value, CommandError> {
+    let ctx = get_ctx(&state.store, &node_id).await?;
+    traced_node_call(
+        &state,
+        &node_id,
+        "rfq.maker.policy.update",
+        None,
+        rgbldkd_http::rfq_maker_policy_update(&state.http, &ctx, &policy),
     )
     .await
 }

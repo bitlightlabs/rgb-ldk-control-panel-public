@@ -107,6 +107,8 @@ export const queryKeys = {
   nodeLsps2JitChannels: (nodeId: string) =>
     ["node_lsps2_jit_channels", nodeId] as const,
   nodeRfqExecution: (nodeId: string) => ["node_rfq_execution", nodeId] as const,
+  nodeRfqExecutions: (nodeId: string) => ["node_rfq_executions", nodeId] as const,
+  nodeRfqMakerPolicy: (nodeId: string) => ["node_rfq_maker_policy", nodeId] as const,
 } as const;
 
 export type QueryKey = ReturnType<

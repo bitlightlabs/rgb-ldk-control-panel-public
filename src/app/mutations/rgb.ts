@@ -12,12 +12,13 @@ import {
   nodeRgbLnPay,
   pluginWalletAssetExport,
   nodeRgbSync,
+  nodeBolt11Decode,
 } from "@/lib/commands";
 import type { BitcoinNetwork, RgbContractsExportBundle } from "@/lib/domain";
 import { queryKeys } from "@/app/queries/queryKeys";
 import { getNetworkOption } from "@/app/config/networkOptions";
 import { contextsList } from "@/lib/commands";
-import { OkResponse, RgbContractBalanceResponse, RgbContractsImportResponse, RgbContractsIssueRequest, RgbContractsIssueResponse, RgbLnInvoiceCreateRequest, RgbLnInvoiceResponse, RgbLnPayRequest, SendResponse } from "@/lib/sdk/generated-types";
+import { Bolt11DecodeRequest, Bolt11DecodeResponse, OkResponse, RgbContractBalanceResponse, RgbContractsImportResponse, RgbContractsIssueRequest, RgbContractsIssueResponse, RgbLnInvoiceCreateRequest, RgbLnInvoiceResponse, RgbLnPayRequest, SendResponse } from "@/lib/sdk/generated-types";
 
 function invalidateRgbAssetState(
   queryClient: ReturnType<typeof useQueryClient>,
@@ -231,5 +232,22 @@ export function useRgbContractImportFromPluginMutation(
       onSuccess?.(...args);
     },
     ...rest,
+  });
+}
+
+export function useBolt11DecodeMutation(
+  options?: Omit<
+    UseMutationOptions<
+      Bolt11DecodeResponse,
+      Error,
+      {nodeId: string, request: Bolt11DecodeRequest}
+    >,
+    "mutationFn"
+  >,
+) {
+  return useMutation({
+    mutationFn: ({ nodeId, request }) =>
+      nodeBolt11Decode(nodeId, request),
+    ...options,
   });
 }

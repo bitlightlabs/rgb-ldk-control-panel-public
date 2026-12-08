@@ -322,6 +322,9 @@ export default function ChannelsPage() {
   const lspSettings = () => {
     nav('/dashboard/channels/lsp-settings')
   }
+  const makerSettings = () => {
+    nav('/dashboard/channels/maker-settings')
+  }
 
   if (!activeNodeId) {
     return null
@@ -361,7 +364,19 @@ export default function ChannelsPage() {
               ) : null
             }
             {
-              currentContext?.is_lsp ? null : (
+              currentContext.is_maker ? (
+                <Button
+                  variant="destructive"
+                  className="w-[150px] rounded-full"
+                  onClick={makerSettings}
+                >
+                  <IconSettings style={{width: '20px', height: '20px'}} />
+                  <span>Maker Settings</span>
+                </Button>
+              ) : null
+            }
+            {
+              (currentContext?.is_lsp || currentContext.is_maker) ? null : (
                 <>
                   <Button
                     variant="destructive"
@@ -379,14 +394,14 @@ export default function ChannelsPage() {
                     <IconBuy style={{width: '20px', height: '20px'}} />
                     <span>LSPS2 Channel</span>
                   </Button>
-                  {/* <Button
+                  <Button
                     variant="destructive"
                     className="rounded-full"
                     onClick={() => nav('/dashboard/channels/rfq')}
                   >
                     <IconBuy style={{width: '20px', height: '20px'}} />
                     <span>RFQ</span>
-                  </Button> */}
+                  </Button>
                 </>
               )
             }

@@ -36,6 +36,8 @@ pub struct NodeContext {
 	pub esplora_url: Option<String>,
 	#[serde(default)]
 	pub is_lsp: bool,
+	#[serde(default)]
+	pub is_maker: bool,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

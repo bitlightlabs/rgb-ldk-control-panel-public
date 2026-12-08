@@ -23,6 +23,8 @@ export function CreateWallet() {
   const setAccountName = useSetupStore((s) => s.setAccountName)
   const isLsp = useSetupStore((s) => s.isLsp)
   const setIsLsp = useSetupStore((s) => s.setIsLsp)
+  const isMaker = useSetupStore((s) => s.isMaker)
+  const setIsMaker = useSetupStore((s) => s.setIsMaker)
 
   const contextsQuery = useContextsQuery({
     refetchInterval: false,
@@ -86,6 +88,17 @@ export function CreateWallet() {
         />
         <FieldLabel htmlFor="is-lsp">
           Is Lightning Service Provider
+        </FieldLabel>
+      </Field>
+      <Field className="mt-4" orientation="horizontal">
+        <Checkbox
+          id="is-maker"
+          name="is-maker"
+          checked={isMaker}
+          onCheckedChange={(checked) => setIsMaker(!!checked)}
+        />
+        <FieldLabel htmlFor="is-maker">
+          Is Maker
         </FieldLabel>
       </Field>
 

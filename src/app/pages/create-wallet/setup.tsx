@@ -74,6 +74,7 @@ export default function Setup() {
   const currentContext = useContextStore((s) => s.currentContext);
   const setCurrentContext = useContextStore((s) => s.setCurrentContext);
   const isLsp = useSetupStore((s) => s.isLsp);
+  const isMaker = useSetupStore((s) => s.isMaker);
 
   const deleteNodeMutation = useContextsRemoveMutation();
   const prepareMutation = usePrepareNodeResourcesMutation();
@@ -111,6 +112,7 @@ export default function Setup() {
         network,
         esploraUrl: option.esploraUrl,
         isLsp,
+        isMaker,
       });
 
       // Stage 2: initializing keystore via temporary container

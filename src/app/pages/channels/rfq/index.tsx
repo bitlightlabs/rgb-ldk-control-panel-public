@@ -4,24 +4,29 @@ import { Content, ContentHeader, ContentWrapper } from "@/app/components/Content
 import { Tabs, TabsList } from "@/components/ui/tabs";
 import TabsCustomerTrigger from "../buy-channel/components/TabTrigger";
 import { Field, FieldLabel } from "@/components/ui/field";
-import MakerSelect from "./components/MakerSelect";
-import { LspConnectionInfo, LspPricingAsset } from "@/lib/sdk/types";
 import { useContextStore } from "@/app/stores/contextStore";
-import { nodeQueryLspQuote, nodeRfqExecution } from "@/lib/commands";
+import { nodeMainNodeId, nodeRfqExecution, nodeRfqMakerPolicy } from "@/lib/commands";
 import MakerAssetSelect from "./components/MakerAssetSelect";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { useNodeRfqBuyPrepareMutation, useNodeRfqBuyQuoteMutation, useNodeRfqSellPrepareMutation } from "@/app/mutations/rfq";
+import { useNodeRfqBuyPrepareMutation, useNodeRfqBuyQuoteMutation, useNodeRfqSellPrepareMutation, useNodeRfqSellQuoteMutation } from "@/app/mutations/rfq";
 import { sleep } from "@/lib/utils";
 import { toast } from "sonner";
 import { errorToText } from "@/lib/errorToText";
 import BuyDialog from "./components/BuyDialog";
 import SellDialog from "./components/SellDialog";
-
+import MakerChannelSelect from "./components/MakerChannelSelect";
+import type { Bolt11DecodeResponse, ChannelDetailsExtendedDto, RfqMakerPolicyResponse, RfqTermsDto, RgbContractDto } from "@/lib/sdk/generated-types";
+import { Textarea } from "@/components/ui/textarea";
+import { useContextsQuery, useNodeRgbContractsQuery } from "@/app/queries";
+import { useBolt11DecodeMutation } from "@/app/mutations/rgb";
+import { formatNumber } from "@/lib/number";
+import Row from "@/app/components/Row";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import IconHelp from "@/app/icons/help";
 
 export default function RFQ() {
   const nav = useNavigate()
-  const currentContext = useContextStore((s) => s.currentContext);
   const [type, setType] = useState("BUY");
 
   const changeType = (type: string) => {
@@ -52,41 +57,34 @@ function Buy() {
 
   const [showConfirm, setShowConfirm] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [selectedContract, setSelectedContract] = useState<LspPricingAsset | null>(null);
-  const [selectedMaker, setSelectedMaker] = useState<LspConnectionInfo | null>(null);
-  const [makerAssets, setMakerAssets] = useState<LspPricingAsset[] | null>(null);
+  const [selectedContract, setSelectedContract] = useState<RgbContractDto | null>(null);
   const [rgbAssetAmount, setRgbAssetAmount] = useState("");
-  const [executionId, setExecutionId] = useState<string>("");
+  const [selectedChannel, setSelectedChannel] = useState<ChannelDetailsExtendedDto | null>(null);
+  const [quoteTerms, setQuoteTerms] = useState<RfqTermsDto | null>(null);
+  const [currentExecutionId, setCurrentExecutionId] = useState<string>("");
 
   const nodeRfqBuyPrepareMutation = useNodeRfqBuyPrepareMutation();
-  const nodeRfqBuyQuoteMutation = useNodeRfqBuyQuoteMutation()
-
-  const preQueryLspInfo = async (lsp: LspConnectionInfo) => {
-    if(!activeNodeId) {
-      return;
-    }
-    try {
-      const res = await nodeQueryLspQuote(activeNodeId, lsp.pubkey);
-      const find = res.lsps[0];
-      if(!find) {
-        return;
-      }
-      const assets = find.info.rgb.rgb_assets || []
-      setMakerAssets(assets);
-    } catch(e) {}
-  }
-
-  const changeMaker = (maker: LspConnectionInfo) => {
-    setSelectedMaker(maker);
-    preQueryLspInfo(maker);
-  }
+  const nodeRfqBuyQuoteMutation = useNodeRfqBuyQuoteMutation();
+  const nodeRgbContractsQuery = useNodeRgbContractsQuery(activeNodeId, {
+    enabled: !!activeNodeId
+  });
+  const contracts = nodeRgbContractsQuery.data?.contracts ?? [];
 
   const changeRgbAmount = (e: React.ChangeEvent<HTMLInputElement>) => {
     setRgbAssetAmount(e.target.value);
   }
 
+  const changeChannel = (channel: ChannelDetailsExtendedDto) => {
+    setSelectedChannel(channel);
+  }
+
   const getQuote = async () => {
     if(!activeNodeId) {
+      return;
+    }
+
+    if(rgbAssetAmount.includes('.')) {
+      toast.error("Invalid asset amount");
       return;
     }
 
@@ -95,38 +93,53 @@ function Buy() {
 
       // 1. Prepare buy
       const precision = selectedContract?.precision ?? 0;
-      const assetAmount = BigInt(rgbAssetAmount) * BigInt(18 ** precision)
+      const assetAmount = BigInt(rgbAssetAmount) * BigInt(10 ** precision)
       const prepareData = {
-        maker: selectedMaker?.pubkey,
-        asset_id: selectedContract?.asset_id ?? "",
-        channel_id: "--",
+        maker: selectedChannel?.counterparty_node_id ?? "",
+        asset_id: selectedContract?.contract_id ?? "",
+        channel_id: selectedChannel?.channel_id ?? "",
         rgb_amount: assetAmount.toString(),
-        max_invoice_msat: BigInt(100_000_000).toString(),
+        // Must greater than `carrier_msat + buy_msat_per_rgb_unit * rgb_amount`
+        max_invoice_msat: BigInt(5000_000_000).toString(),
         desired_validity_secs: 600
+      };
+      const prepareRes = await nodeRfqBuyPrepareMutation.mutateAsync({
+        nodeId: activeNodeId,
+        request: prepareData
+      });
+      const executionId = prepareRes.execution_id;
+
+      // 2. Request quote
+      await nodeRfqBuyQuoteMutation.mutateAsync({ nodeId: activeNodeId, executionId });
+
+      // 3. Poll quote detail
+      let terms: RfqTermsDto | null = null;
+      let error = '';
+      for (let i = 0; i < 8; i++) {
+        await sleep(4000);
+        const res = await nodeRfqExecution(activeNodeId, executionId);
+
+        // Check for failure in the execution response
+        if(res.last_failure) {
+          error = res.last_failure.detail;
+          break;
+        }
+
+        if (res.terms) {
+          terms = res.terms;
+          break;
+        }
       }
-      const prepareRes = await nodeRfqBuyPrepareMutation.mutateAsync({ nodeId: activeNodeId, request: prepareData });
-      const executionId = prepareRes.data.execution_id;
 
-      // // 2. Request quote
-      // await nodeRfqBuyQuoteMutation.mutateAsync({ nodeId: activeNodeId, executionId });
-
-      // // 3. Poll quote detail
-      // let terms: any = null;
-      // for (let i = 0; i < 30; i++) {
-      //   const res = await nodeRfqExecution(activeNodeId, executionId);
-      //   if (res.data.terms) {
-      //     terms = res.data.terms;
-      //     break;
-      //   }
-      //   await sleep(1000);
-      // }
-
-      // if(!terms) {
-      //   throw new Error("Failed to get quote details");
-      // }
+      if(!terms) {
+        throw new Error(error || "Failed to get quote details");
+      }
 
       // 4. Show quote details
-    
+      setQuoteTerms(terms);
+      setCurrentExecutionId(executionId);
+      setShowConfirm(true);
+
     } catch(e) {
       toast.error(errorToText(e));
     } finally {
@@ -137,10 +150,10 @@ function Buy() {
   return (
     <>
       <Field>
-        <FieldLabel>Maker</FieldLabel>
-        <MakerSelect
-          value={selectedMaker}
-          onChange={changeMaker}
+        <FieldLabel>Channel</FieldLabel>
+        <MakerChannelSelect
+          // makerPubkey={selectedMaker?.pubkey ?? ""}
+          onChange={changeChannel}
         />
       </Field>
       <Field>
@@ -148,12 +161,13 @@ function Buy() {
           Receive Asset
         </FieldLabel>
         <MakerAssetSelect
-          contracts={makerAssets ?? []}
-          selectedAssetId={selectedContract?.asset_id ?? ""}
+          contracts={contracts}
+          selectedAssetId={selectedContract?.contract_id ?? ""}
           onChange={(contract) => setSelectedContract(contract)}
         />
         <Input
           className="bg-background-4"
+          placeholder="Amount"
           slot={<span>{selectedContract?.ticker}</span>}
           value={rgbAssetAmount}
           onChange={changeRgbAmount}
@@ -164,13 +178,17 @@ function Buy() {
         variant="white"
         size="lg"
         className="w-full rounded-full"
-        disabled={!selectedMaker || !!selectedContract || !rgbAssetAmount}
+        loading={loading}
+        disabled={!selectedChannel || !selectedContract || !rgbAssetAmount}
         onClick={getQuote}
       >Next</Button>
 
-      {showConfirm ? (
+      {showConfirm && quoteTerms ? (
         <BuyDialog
-          executionId={executionId}
+          executionId={currentExecutionId}
+          quoteTerms={quoteTerms}
+          assetName={selectedContract?.ticker ?? ""}
+          assetPrecision={selectedContract?.precision ?? 0}
           onClose={() => setShowConfirm(false)}
         />
       ) : null}
@@ -184,65 +202,160 @@ function Sell() {
 
   const [showConfirm, setShowConfirm] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [selectedContract, setSelectedContract] = useState<LspPricingAsset | null>(null);
-  const [selectedMaker, setSelectedMaker] = useState<LspConnectionInfo | null>(null);
-  const [makerAssets, setMakerAssets] = useState<LspPricingAsset[] | null>(null);
+  const [selectedContract, setSelectedContract] = useState<RgbContractDto | null>(null);
   const [rgbAssetAmount, setRgbAssetAmount] = useState("");
-  const [executionId, setExecutionId] = useState<string>("");
+  const [selectedChannel, setSelectedChannel] = useState<ChannelDetailsExtendedDto | null>(null);
+  const [quoteTerms, setQuoteTerms] = useState<RfqTermsDto | null>(null);
+  const [currentExecutionId, setCurrentExecutionId] = useState<string>("");
+  const [receiverInvoice, setReceiverInvoice] = useState("");
+  const [decodedInvoice, setDecodedInvoice] = useState<Bolt11DecodeResponse | null>(null);
+  const [makerPolicy, setMakerPolicy] = useState<RfqMakerPolicyResponse | null>(null);
 
-  const nodeRfqBuyPrepareMutation = useNodeRfqBuyPrepareMutation();
-  const nodeRfqBuyQuoteMutation = useNodeRfqBuyQuoteMutation();
+  const contextsQuery = useContextsQuery();
+  const bolt11DecodeMutation = useBolt11DecodeMutation();
   const nodeRfqSellPrepareMutation = useNodeRfqSellPrepareMutation();
-  
+  const nodeRfqSellQuoteMutation = useNodeRfqSellQuoteMutation();
+  const nodeRgbContractsQuery = useNodeRgbContractsQuery(activeNodeId, {
+    enabled: !!activeNodeId
+  });
+  const contracts = nodeRgbContractsQuery.data?.contracts ?? [];
 
-  const preQueryLspInfo = async (lsp: LspConnectionInfo) => {
-    if(!activeNodeId) {
+  const queryContextInfo = async (channel: ChannelDetailsExtendedDto) => {
+    const list = contextsQuery.data ?? [];
+    if(list.length === 0) {
       return;
     }
+
     try {
-      const res = await nodeQueryLspQuote(activeNodeId, lsp.pubkey);
-      const find = res.lsps[0];
-      if(!find) {
-        return;
+      let makerNode = '';
+      for(const context of list) {
+        const mainNodeId = await nodeMainNodeId(context.node_id);
+        if(mainNodeId.node_id === channel.counterparty_node_id) {
+          // Here, context.node_id is container name
+          makerNode = context.node_id;
+          break;
+        }
       }
-      const assets = find.info.rgb.rgb_assets || []
-      setMakerAssets(assets);
+      // Fetch maker policy by its api_base_url
+      if(makerNode) {
+        const policy = await nodeRfqMakerPolicy(makerNode);
+        setMakerPolicy(policy);
+      }
     } catch(e) {}
   }
 
-  const changeMaker = (maker: LspConnectionInfo) => {
-    setSelectedMaker(maker);
-    preQueryLspInfo(maker);
+  const calculatePrice = () => {
+    if(!makerPolicy || !selectedContract) {
+      return '-';
+    }
+
+    const policy = makerPolicy.policy?.asset_rates;
+    if(!policy) {
+      return '-';
+    }
+
+    const config = policy[selectedContract.contract_id];
+    if(!config || !config.sell_msat) {
+      return '-';
+    }
+
+    const rate = 1 / (Number(config.sell_msat) / 1000);
+
+    return `1 sat = ${rate} ${selectedContract?.ticker ?? ''}`;
   }
 
   const changeRgbAmount = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setRgbAssetAmount(e.target.value);
+    const v = e.target.value;
+    setRgbAssetAmount(v);
   }
 
-  const getQuote = async () => {
+  const changeChannel = (channel: ChannelDetailsExtendedDto) => {
+    setSelectedChannel(channel);
+    queryContextInfo(channel);
+  }
+
+  const changeInvoice = async (e: React.ChangeEvent<HTMLTextAreaElement>) => {
+    const v = e.target.value;
+    setReceiverInvoice(v);
+    if(!v) {
+      setDecodedInvoice(null);
+      return;
+    }
+
     if(!activeNodeId) {
       return;
     }
 
-    //  setShowConfirm(true)
-    //  return
+    const decodeRes = await bolt11DecodeMutation.mutateAsync({
+      nodeId: activeNodeId,
+      request: { invoice: v }
+    });
+    setDecodedInvoice(decodeRes);
+  }
+
+  const next = async () => {
+    if(!activeNodeId || !decodedInvoice) {
+      return;
+    }
+
+    if(rgbAssetAmount.includes('.')) {
+      toast.error("Invalid asset amount");
+      return;
+    }
 
     try {
       setLoading(true);
 
       // 1. Prepare sell
-      await nodeRfqSellPrepareMutation.mutateAsync({
+      const precision = selectedContract?.precision ?? 0;
+      const assetAmount = BigInt(rgbAssetAmount.trim()) * BigInt(10 ** precision);
+      const prepareRes = await nodeRfqSellPrepareMutation.mutateAsync({
         nodeId: activeNodeId,
         request: {
-          "maker": "02a1633cafcc01ebfb6d78e39f687a1f0995c62fc95f51ead10a02ee0be551b5af",
-          "asset_id": "rgb:27Vq93m-GgXG948-2z2P6pZ-Dk9P13a-7W9f2Qy-mS8c2F4",
-          "channel_id": "4b5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f0a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d",
-          "max_rgb_amount": "50",
+          "maker": selectedChannel?.counterparty_node_id ?? "",
+          "asset_id": selectedContract?.contract_id ?? "",
+          "channel_id": selectedChannel?.channel_id ?? "",
+          "max_rgb_amount": assetAmount.toString(),
           "max_carrier_msat": "5000000",
-          "invoice": "lnbc200u1p3merchantinvoice..."
+          "invoice": receiverInvoice
         },
       });
-      
+
+      const executionId = prepareRes.execution_id;
+
+      // 2. Calculate asset amount
+      await nodeRfqSellQuoteMutation.mutateAsync({
+        nodeId: activeNodeId,
+        executionId: executionId
+      });
+
+      // 3. Poll quote detail
+      let terms: RfqTermsDto | null = null;
+      let error = '';
+      for(let i = 0; i < 8; i++) {
+        await sleep(4000);
+        const res = await nodeRfqExecution(activeNodeId, executionId);
+
+        // Check for failure in the execution response
+        if(res.last_failure) {
+          error = res.last_failure.detail;
+          break;
+        }
+
+        if(res.terms) {
+          terms = res.terms;
+          break;
+        }
+      }
+
+      if(!terms) {
+        throw new Error(error || "Failed to get quote details");
+      }
+
+      // 4. Show quote details
+      setQuoteTerms(terms);
+      setCurrentExecutionId(executionId);
+      setShowConfirm(true);
     
     } catch(e) {
       toast.error(errorToText(e));
@@ -254,39 +367,82 @@ function Sell() {
   return (
     <>
       <Field>
-        <FieldLabel>Maker</FieldLabel>
-        <MakerSelect
-          value={selectedMaker}
-          onChange={changeMaker}
+        <FieldLabel>Select Maker Channel</FieldLabel>
+        <MakerChannelSelect
+          onChange={changeChannel}
         />
       </Field>
       <Field>
+        <FieldLabel>Receiver Invoice</FieldLabel>
+        <Textarea
+          className="bg-background-4 rounded-2xl"
+          value={receiverInvoice}
+          onChange={changeInvoice}
+        />
+        {
+          decodedInvoice ? (
+            <div className="px-4 py-3 bg-background-3 rounded-3xl">
+              <Row
+                label="Invoice Amount"
+                value={formatNumber(decodedInvoice.amount_msat ?? '0', 3) + " sats"}
+              />
+            </div>
+          ) : null
+        }
+      </Field>
+      <Field>
         <FieldLabel>
-          Sell Asset
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <div className="flex items-center gap-2 text-secondary-foreground">
+                <span>Max Sell Asset</span>
+                <IconHelp />
+              </div>
+            </TooltipTrigger>
+            <TooltipContent align="start" className="w-[250px]">
+              <p>The specific quantity of assets is calculated based on the invoice amount.</p>
+            </TooltipContent>
+          </Tooltip>
         </FieldLabel>
         <MakerAssetSelect
-          contracts={makerAssets ?? []}
-          selectedAssetId={selectedContract?.asset_id ?? ""}
+          contracts={contracts}
+          selectedAssetId={selectedContract?.contract_id ?? ""}
           onChange={(contract) => setSelectedContract(contract)}
         />
         <Input
           className="bg-background-4"
+          placeholder="Amount"
           slot={<span>{selectedContract?.ticker}</span>}
           value={rgbAssetAmount}
           onChange={changeRgbAmount}
         />
+        {
+          selectedChannel && selectedContract ? (
+            <div className="px-4 py-3 bg-background-3 rounded-3xl">
+              <Row
+                label="Rate"
+                value={calculatePrice()}
+              />
+            </div>
+          ) : null
+        }
       </Field>
 
       <Button
         variant="white"
         size="lg"
         className="w-full rounded-full"
-        disabled={!selectedMaker}
-        onClick={getQuote}
+        loading={loading}
+        disabled={!selectedChannel || !receiverInvoice|| loading}
+        onClick={next}
       >Next</Button>
 
-      {showConfirm ? (
+      {showConfirm && quoteTerms ? (
         <SellDialog
+          executionId={currentExecutionId}
+          quoteTerms={quoteTerms}
+          assetName={selectedContract?.ticker ?? ""}
+          assetPrecision={selectedContract?.precision ?? 0}
           onClose={() => setShowConfirm(false)}
         />
       ) : null}

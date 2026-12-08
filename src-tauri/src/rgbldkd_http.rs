@@ -2020,7 +2020,7 @@ pub async fn rfq_buy_prepare(
 	main_post_json(client, ctx, "api/v1/rfq/buy/prepare", request).await
 }
 
-/// 2. POST /api/v1/rfq/buy/quote
+/// 2. POST /api/v1/rfq/buy/{execution_id}/quote
 /// Request a quote for the RFQ buy
 pub async fn rfq_buy_quote(
 	client: &reqwest::Client,
@@ -2029,8 +2029,8 @@ pub async fn rfq_buy_quote(
 ) -> Result<Value, CommandError> {
 	main_post_json(
 		client, ctx,
-		"api/v1/rfq/buy/quote",
-		&serde_json::json!({ "execution_id": execution_id })
+		&format!("api/v1/rfq/buy/{}/quote", execution_id),
+		&serde_json::json!({ })
 	).await
 }
 
@@ -2044,7 +2044,7 @@ pub async fn rfq_execution(
 	main_get_json(client, ctx, &format!("api/v1/rfq/executions/{}", execution_id)).await
 }
 
-/// 4. POST /api/v1/rfq/buy/confirm
+/// 4. POST /api/v1/rfq/buy/{execution_id}/confirm
 /// Confirm the RFQ buy with the provided details
 pub async fn rfq_buy_confirm(
 	client: &reqwest::Client,
@@ -2053,12 +2053,12 @@ pub async fn rfq_buy_confirm(
 ) -> Result<Value, CommandError> {
 	main_post_json(client,
 		ctx,
-		"api/v1/rfq/buy/confirm",
-		&serde_json::json!({ "execution_id": execution_id })
+		&format!("api/v1/rfq/buy/{}/confirm", execution_id),
+		&serde_json::json!({ })
 	).await
 }
 
-/// 5. GET /api/v1/rfq/buy/{id}/invoice
+/// 5. GET /api/v1/rfq/buy/{execution_id}/invoice
 /// Get the invoice for a specific RFQ buy by its ID
 pub async fn rfq_buy_invoice(
 	client: &reqwest::Client,
@@ -2081,45 +2081,107 @@ pub async fn rfq_sell_prepare(
 	main_post_json(client, ctx, "api/v1/rfq/sell/prepare", request).await
 }
 
-/// 2. POST /api/v1/rfq/sell/{id}/quote
+/// 2. POST /api/v1/rfq/sell/{execution_id}/quote
 /// Request a quote for the RFQ sell
 pub async fn rfq_sell_quote(
 	client: &reqwest::Client,
 	ctx: &NodeContext,
 	execution_id: &str,
 ) -> Result<Value, CommandError> {
-	main_post_json(client, ctx, &format!("api/v1/rfq/sell/{}/quote", execution_id), &serde_json::json!({})).await
+	main_post_json(
+		client,
+		ctx,
+		&format!("api/v1/rfq/sell/{}/quote", execution_id),
+		&serde_json::json!({})
+	).await
 }
 
 /// 3. GET /api/v1/rfq/executions/{id}
 /// The same as buy process
 
-/// 4. POST /api/v1/rfq/sell/{id}/confirm
+/// 4. POST /api/v1/rfq/sell/{execution_id}/confirm
 /// Confirm quotation
 pub async fn rfq_sell_confirm(
 	client: &reqwest::Client,
 	ctx: &NodeContext,
 	execution_id: &str,
 ) -> Result<Value, CommandError> {
-	main_post_json(client, ctx, &format!("api/v1/rfq/sell/{}/confirm", execution_id), &serde_json::json!({})).await
+	main_post_json(
+		client,
+		ctx,
+		&format!("api/v1/rfq/sell/{}/confirm", execution_id),
+		&serde_json::json!({})
+	).await
 }
 
-/// 5. GET /api/v1/rfq/sell/{id}/context
+/// 5. GET /api/v1/rfq/sell/{execution_id}/context
 /// Get detailed billing data
 pub async fn rfq_sell_context(
 	client: &reqwest::Client,
 	ctx: &NodeContext,
 	execution_id: &str
 ) -> Result<Value, CommandError> {
-	main_get_json(client, ctx, &format!("api/v1/rfq/sell/{}/context", execution_id)).await
+	main_get_json(
+		client,
+		ctx,
+		&format!("api/v1/rfq/sell/{}/context", execution_id)
+	).await
 }
 
-/// 6. POST /api/v1/rfq/sell/{id}/execute
+/// 6. POST /api/v1/rfq/sell/{execution_id}/execute
 /// Confirm payment
 pub async fn rfq_sell_execute(
 	client: &reqwest::Client,
 	ctx: &NodeContext,
 	execution_id: &str
 ) -> Result<Value, CommandError> {
-	main_post_json(client, ctx, &format!("api/v1/rfq/sell/{}/execute", execution_id), &serde_json::json!({})).await
+	main_post_json(
+		client,
+		ctx,
+		&format!("api/v1/rfq/sell/{}/execute", execution_id),
+		&serde_json::json!({})
+	).await
+}
+
+/// GET /api/v1/rfq/executions
+/// RFQ order list
+pub async fn rfq_executions(
+	client: &reqwest::Client,
+	ctx: &NodeContext,
+) -> Result<Value, CommandError> {
+	main_get_json(client, ctx, "api/v1/rfq/executions").await
+}
+
+/// POST /api/v1/rfq/executions/{execution_id}/cancel
+/// Cancel an RFQ execution by its ID
+pub async fn rfq_execution_cancel(
+	client: &reqwest::Client,
+	ctx: &NodeContext,
+	execution_id: &str
+) -> Result<Value, CommandError> {
+	main_post_json(
+		client,
+		ctx,
+		&format!("api/v1/rfq/executions/{}/cancel", execution_id),
+		&serde_json::json!({})
+	).await
+}
+
+/// GET /api/v1/rfq/maker/policy
+/// Get the RFQ maker policy
+pub async fn rfq_maker_policy(
+	client: &reqwest::Client,
+	ctx: &NodeContext,
+) -> Result<Value, CommandError> {
+	main_get_json(client, ctx, "api/v1/rfq/maker/policy").await
+}
+
+/// PUT /api/v1/rfq/maker/policy
+/// Update the RFQ maker policy
+pub async fn rfq_maker_policy_update(
+	client: &reqwest::Client,
+	ctx: &NodeContext,
+	policy: &Value,
+) -> Result<Value, CommandError> {
+	main_put_json(client, ctx, "api/v1/rfq/maker/policy", policy).await
 }
