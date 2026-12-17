@@ -1207,3 +1207,29 @@ export async function nodeRfqMakerPolicy(nodeId: string): Promise<RfqMakerPolicy
 export async function nodeRfqMakerPolicyUpdate(nodeId: string, policy: RfqSetMakerPolicyRequest): Promise<RfqMakerPolicyResponse> {
   return tauriInvoke("node_rfq_maker_policy_update", { nodeId, policy });
 }
+
+// lsps7
+export async function nodeLsps7Options(nodeId: string): Promise<any> {
+  return tauriInvoke("node_lsps7_options", { nodeId });
+}
+export async function nodeLsps7OptionsUpdate(nodeId: string, options: any): Promise<any> {
+  return tauriInvoke("node_lsps7_options_update", { nodeId, options });
+}
+
+export async function nodeLsps7Channels(nodeId: string, lspNodeId: string): Promise<any> {
+  return tauriInvoke("node_lsps7_channels", { nodeId, lspNodeId });
+}
+
+// User side function
+export async function nodeLsps7Order(nodeId: string, order: any): Promise<any> {
+  return tauriInvoke("node_lsps7_order", { nodeId, order });
+}
+
+// LSP side function
+export async function nodeLsps7Orders(nodeId: string): Promise<any> {
+  return tauriInvoke("node_lsps7_orders", { nodeId });
+}
+
+export async function nodeLsps7OrderGet(nodeId: string, orderId: string): Promise<any> {
+  return tauriInvoke("node_lsps7_order_get", { nodeId, orderId });
+}

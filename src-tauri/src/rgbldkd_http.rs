@@ -2185,3 +2185,71 @@ pub async fn rfq_maker_policy_update(
 ) -> Result<Value, CommandError> {
 	main_put_json(client, ctx, "api/v1/rfq/maker/policy", policy).await
 }
+
+/// GET /lsps7/channels
+/// Get the LSPS7 channels
+pub async fn lsps7_channels(
+	client: &reqwest::Client,
+	ctx: &NodeContext,
+	lsp_node_id: &str,
+) -> Result<Value, CommandError> {
+	main_get_json(client, ctx, &format!("/api/v1/lsps7/channels?lsp_node_id={}", lsp_node_id)).await
+}
+
+/// POST /lsps7/order
+/// Create a new LSPS7 order
+pub async fn lsps7_order(
+	client: &reqwest::Client,
+	ctx: &NodeContext,
+	order: &Value,
+) -> Result<Value, CommandError> {
+	main_post_json(client, ctx, "/api/v1/lsps7/order", order).await
+}
+
+/// GET /lsps7/order/{order_id}
+/// Get an LSPS7 order by its ID
+pub async fn lsps7_order_get(
+	client: &reqwest::Client,
+	ctx: &NodeContext,
+	order_id: &str,
+) -> Result<Value, CommandError> {
+	main_get_json(client, ctx, &format!("/api/v1/lsps7/order/{}", order_id)).await
+}
+
+/// GET /api/v1/lsps7/options
+/// Get the LSPS7 options
+pub async fn lsps7_options(
+	client: &reqwest::Client,
+	ctx: &NodeContext,
+) -> Result<Value, CommandError> {
+	main_get_json(client, ctx, "/api/v1/lsps7/options").await
+}
+
+/// PUT /api/v1/lsps7/options
+/// Update the LSPS7 options
+pub async fn lsps7_options_update(
+	client: &reqwest::Client,
+	ctx: &NodeContext,
+	options: &Value,
+) -> Result<Value, CommandError> {
+	main_put_json(client, ctx, "/api/v1/lsps7/options", options).await
+}
+
+/// GET /lsps7/orders
+/// Get the list of LSPS7 orders
+pub async fn lsps7_orders(
+	client: &reqwest::Client,
+	ctx: &NodeContext,
+) -> Result<Value, CommandError> {
+	main_get_json(client, ctx, "/api/v1/lsps7/orders").await
+}
+
+/// GET /lsps7/orders/{order_id}
+/// LSP get an order by its ID
+pub async fn lsps7_order_get_by_id(
+	client: &reqwest::Client,
+	ctx: &NodeContext,
+	order_id: &str,
+) -> Result<Value, CommandError> {
+	main_get_json(client, ctx, &format!("/api/v1/lsps7/orders/{}", order_id)).await
+}

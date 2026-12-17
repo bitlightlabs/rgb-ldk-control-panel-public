@@ -45,12 +45,30 @@ export default function SellDialog(props: IProps) {
       });
 
       // 2. Wait for maker ready
-      while(true) {
+      let error = '';
+      for (let i = 0; i < 8; i++) {
         await sleep(4000);
         const res = await nodeRfqExecution(activeNodeId, props.executionId);
+
+        // Check for failure in the execution response
+        if(res.last_failure) {
+          error = res.last_failure.detail;
+          break;
+        }
+
+        // Failed, Cancelled, Expired
+        if(res.phase === 'failed' || res.phase === 'cancelled' || res.phase === 'expired') {
+          error = `Execution ${res.phase}`;
+          break;
+        }
+
         if(res.readiness === 'ready') {
           break;
         }
+      }
+
+      if(error) {
+        throw new Error(error);
       }
 
       // 3. Execute sell

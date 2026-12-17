@@ -244,6 +244,13 @@ pub fn run() {
 			commands::node_rfq_execution_cancel,
 			commands::node_rfq_maker_policy,
 			commands::node_rfq_maker_policy_update,
+			commands::node_lsps7_channels,
+			commands::node_lsps7_order,
+			commands::node_lsps7_order_get,
+			commands::node_lsps7_options_update,
+			commands::node_lsps7_orders,
+			commands::node_lsps7_order_get_by_id,
+			commands::node_lsps7_options,
 		])
 		.build(tauri::generate_context!())
 		.expect("error while running tauri application");

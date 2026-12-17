@@ -99,7 +99,7 @@ function Buy() {
         asset_id: selectedContract?.contract_id ?? "",
         channel_id: selectedChannel?.channel_id ?? "",
         rgb_amount: assetAmount.toString(),
-        // Must greater than `carrier_msat + buy_msat_per_rgb_unit * rgb_amount`
+        // Must greater than `carrier_msat + buy_msat * rgb_amount`
         max_invoice_msat: BigInt(5000_000_000).toString(),
         desired_validity_secs: 600
       };

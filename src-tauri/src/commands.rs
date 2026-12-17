@@ -1618,7 +1618,7 @@ async fn prepare_node_resources_inner(
             "quote_ttl_ms": "180000",
             "execution_window_ms": "300000",
             "height_margin": 40,
-            "final_cltv_delta": 40,
+            "final_cltv_delta": 42,
             "maker_cltv_delta": 144,
         })).map_err(|_| CommandError::Io)?,
     )?;
@@ -6081,6 +6081,130 @@ pub async fn node_rfq_maker_policy_update(
         "rfq.maker.policy.update",
         None,
         rgbldkd_http::rfq_maker_policy_update(&state.http, &ctx, &policy),
+    )
+    .await
+}
+
+/// Get the LSPS7 channels
+#[tauri::command]
+pub async fn node_lsps7_channels(
+    state: State<'_, AppState>,
+    node_id: String,
+    lsp_node_id: String,
+) -> Result<Value, CommandError> {
+    let ctx = get_ctx(&state.store, &node_id).await?;
+    traced_node_call(
+        &state,
+        &node_id,
+        "lsps7.channels",
+        None,
+        rgbldkd_http::lsps7_channels(&state.http, &ctx, &lsp_node_id),
+    )
+    .await
+}
+
+/// Create a new LSPS7 order
+#[tauri::command]
+pub async fn node_lsps7_order(
+    state: State<'_, AppState>,
+    node_id: String,
+    order: Value,
+) -> Result<Value, CommandError> {
+    let ctx = get_ctx(&state.store, &node_id).await?;
+    traced_node_call(
+        &state,
+        &node_id,
+        "lsps7.order",
+        None,
+        rgbldkd_http::lsps7_order(&state.http, &ctx, &order),
+    )
+    .await
+}
+
+/// Get an LSPS7 order by its ID
+#[tauri::command]
+pub async fn node_lsps7_order_get(
+    state: State<'_, AppState>,
+    node_id: String,
+    order_id: String,
+) -> Result<Value, CommandError> {
+    let ctx = get_ctx(&state.store, &node_id).await?;
+    traced_node_call(
+        &state,
+        &node_id,
+        "lsps7.order.get",
+        None,
+        rgbldkd_http::lsps7_order_get(&state.http, &ctx, &order_id),
+    )
+    .await
+}
+
+/// Get the LSPS7 options
+#[tauri::command]
+pub async fn node_lsps7_options(
+    state: State<'_, AppState>,
+    node_id: String,
+) -> Result<Value, CommandError> {
+    let ctx = get_ctx(&state.store, &node_id).await?;
+    traced_node_call(
+        &state,
+        &node_id,
+        "lsps7.options",
+        None,
+        rgbldkd_http::lsps7_options(&state.http, &ctx),
+    )
+    .await
+}
+
+/// Update the LSPS7 options
+#[tauri::command]
+pub async fn node_lsps7_options_update(
+    state: State<'_, AppState>,
+    node_id: String,
+    options: Value,
+) -> Result<Value, CommandError> {
+    let ctx = get_ctx(&state.store, &node_id).await?;
+    traced_node_call(
+        &state,
+        &node_id,
+        "lsps7.options.update",
+        None,
+        rgbldkd_http::lsps7_options_update(&state.http, &ctx, &options),
+    )
+    .await
+}
+
+/// Get the list of LSPS7 orders
+#[tauri::command]
+pub async fn node_lsps7_orders(
+    state: State<'_, AppState>,
+    node_id: String,
+) -> Result<Value, CommandError> {
+    let ctx = get_ctx(&state.store, &node_id).await?;
+    traced_node_call(
+        &state,
+        &node_id,
+        "lsps7.orders",
+        None,
+        rgbldkd_http::lsps7_orders(&state.http, &ctx),
+    )
+    .await
+}
+
+/// Get an LSPS7 order by its ID from the orders list endpoint
+#[tauri::command]
+pub async fn node_lsps7_order_get_by_id(
+    state: State<'_, AppState>,
+    node_id: String,
+    order_id: String,
+) -> Result<Value, CommandError> {
+    let ctx = get_ctx(&state.store, &node_id).await?;
+    traced_node_call(
+        &state,
+        &node_id,
+        "lsps7.order.get.by.id",
+        None,
+        rgbldkd_http::lsps7_order_get_by_id(&state.http, &ctx, &order_id),
     )
     .await
 }

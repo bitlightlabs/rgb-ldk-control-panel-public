@@ -5,9 +5,9 @@ import { useContextStore } from "@/app/stores/contextStore";
 import { Button } from "@/components/ui/button";
 import { useMemo, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import CloseDialog from "../CloseDialog";
-import { BITCOIN_MONTH_BLOCKS } from "@/app/config/constant";
+import CloseDialog from "../components/CloseDialog";
 import type { ChannelDetailsExtendedDto } from "@/lib/sdk/generated-types";
+import { calculateExpiryTime } from "@/lib/channel";
 
 type ChannelRgbBalance = {
   contractId: string;
@@ -62,20 +62,6 @@ export default function ChannelDetailPage() {
       (c) => c.user_channel_id === channelId
     ) ?? null;
   }, [channelsQuery.data, channelId]);
-
-  // Approximate expiry time
-  const calculateExpiryTime = (channel: ChannelDetailsExtendedDto) => {
-    if(!channel.lsp) {
-      return '';
-    }
-    const monthMSecs = 1000 * 60 * 60 * 24 * 30;
-    const month = (BigInt(channel.lsp.expires_at_height || 0)
-      - (BigInt(channel.lsp.funded_at_height || 0)))
-      / BigInt(BITCOIN_MONTH_BLOCKS);
-    const createAt = Number(channel.lsp.created_at_unix_secs) * 1000;
-    const expiryTime = new Date(monthMSecs * Number(month) + createAt);
-    return expiryTime.toLocaleDateString();
-  };
 
   return (
     <>

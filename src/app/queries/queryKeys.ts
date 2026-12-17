@@ -109,6 +109,9 @@ export const queryKeys = {
   nodeRfqExecution: (nodeId: string) => ["node_rfq_execution", nodeId] as const,
   nodeRfqExecutions: (nodeId: string) => ["node_rfq_executions", nodeId] as const,
   nodeRfqMakerPolicy: (nodeId: string) => ["node_rfq_maker_policy", nodeId] as const,
+  nodeLsps7Options: (nodeId: string) => ["node_lsps7_options", nodeId] as const,
+  nodeLsps7Channels: (nodeId: string, lspNodeId: string) => ["node_lsps7_channels", nodeId, lspNodeId] as const,
+  nodeLsps7Orders: (nodeId: string) => ["node_lsps7_orders", nodeId] as const,
 } as const;
 
 export type QueryKey = ReturnType<

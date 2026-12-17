@@ -43,7 +43,7 @@ export default function SendLnInvoiceConfirm() {
   return (
     <ContentWrapper>
       <ContentHeader
-        title="RGB Payment"
+        title="BTC Payment"
         onBack={() => nav(-1)}
       />
       <Content>

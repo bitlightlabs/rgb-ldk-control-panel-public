@@ -1,6 +1,6 @@
 import { useQuery, type UseQueryOptions } from "@tanstack/react-query";
 import { queryKeys } from "./queryKeys";
-import { nodeBuyChannelDetail, nodeCurrentLspOrders, nodeCurrentLspOrdersDetail, nodeCurrentLspPricing, nodeCurrentLsps, nodeLspOptions, nodeLsps2JitChannels, nodeLsps2Options, nodeQueryLspQuote } from "@/lib/commands";
+import { nodeBuyChannelDetail, nodeCurrentLspOrders, nodeCurrentLspOrdersDetail, nodeCurrentLspPricing, nodeCurrentLsps, nodeLspOptions, nodeLsps2JitChannels, nodeLsps2Options, nodeLsps7Channels, nodeLsps7Options, nodeLsps7Orders, nodeQueryLspQuote } from "@/lib/commands";
 import { mergeNodeOptions } from "./internal";
 import type { LspConnectionInfo, LspOptions, LspOrderItem, LspOrdersResponse, LspPricing, LspQuoteInfoResponse } from "@/lib/sdk/types";
 import type { Lsps2JitChannelsResponse, Lsps2OptionsResponse } from "@/lib/sdk/generated-types";
@@ -110,6 +110,40 @@ export function useNodeLsps2JitChannelsQuery(
   return useQuery({
     queryKey: queryKeys.nodeLsps2JitChannels(nodeId!),
     queryFn: () => nodeLsps2JitChannels(nodeId!),
+    ...mergeNodeOptions(nodeId, options),
+  });
+}
+
+export function useNodeLsps7OptionsQuery(
+  nodeId: string | null | undefined,
+  options?: NodeOptions<any>,
+) {
+  return useQuery({
+    queryKey: queryKeys.nodeLsps7Options(nodeId!),
+    queryFn: () => nodeLsps7Options(nodeId!),
+    ...mergeNodeOptions(nodeId, options),
+  });
+}
+
+export function useNodeLsps7ChannelsQuery(
+  nodeId: string | null | undefined,
+  lspNodeId: string,
+  options?: NodeOptions<any>,
+) {
+  return useQuery({
+    queryKey: queryKeys.nodeLsps7Channels(nodeId!, lspNodeId),
+    queryFn: () => nodeLsps7Channels(nodeId!, lspNodeId),
+    ...mergeNodeOptions(nodeId, options),
+  });
+}
+
+export function useNodeLsps7OrdersQuery(
+  nodeId: string | null | undefined,
+  options?: NodeOptions<any>,
+) {
+  return useQuery({
+    queryKey: queryKeys.nodeLsps7Orders(nodeId!),
+    queryFn: () => nodeLsps7Orders(nodeId!),
     ...mergeNodeOptions(nodeId, options),
   });
 }
