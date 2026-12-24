@@ -1,11 +1,11 @@
-export type Keystore = { iv: string; data: string; }
+export type Keystore = { iv: string; data: string }
 
 export default class Crypto {
   static internalCrypto = globalThis.crypto
   private static instance: Crypto | null = null
 
   public static getInstance(): Crypto {
-    if(this.instance === null) {
+    if (this.instance === null) {
       this.instance = new Crypto()
     }
 
@@ -18,12 +18,12 @@ export default class Crypto {
 
   public async hashString(msg: string): Promise<string> {
     const u8 = new TextEncoder().encode(msg)
-    const buffer = await Crypto.internalCrypto.subtle.digest('SHA-256', u8)
+    const buffer = await Crypto.internalCrypto.subtle.digest("SHA-256", u8)
     const arr = new Uint8Array(buffer)
 
-    let str = ''
+    let str = ""
     for (let i = 0; i < arr.length; i++) {
-      str += arr[i].toString(16).padStart(2, '0')
+      str += arr[i].toString(16).padStart(2, "0")
     }
 
     return str
@@ -31,23 +31,23 @@ export default class Crypto {
 
   public async hash(msg: string): Promise<ArrayBuffer> {
     const u8 = new TextEncoder().encode(msg)
-    const buffer = await Crypto.internalCrypto.subtle.digest('SHA-256', u8)
+    const buffer = await Crypto.internalCrypto.subtle.digest("SHA-256", u8)
     return buffer
   }
 
   public buffer2hex(buffer: ArrayBuffer | Uint8Array): string {
-    let bin = ''
+    let bin = ""
     let arr = new Uint8Array(buffer)
-    for (let i=0; i<arr.length; i++) {
-      bin = bin + arr[i].toString(16).padStart(2, '0')
+    for (let i = 0; i < arr.length; i++) {
+      bin = bin + arr[i].toString(16).padStart(2, "0")
     }
     return bin
   }
 
   public hex2buffer(str: string): Uint8Array<ArrayBuffer> {
     const arr: number[] = []
-    for(let i=0; i<str.length; i+=2) {
-      arr.push(parseInt(str.substring(i, i+2), 16))
+    for (let i = 0; i < str.length; i += 2) {
+      arr.push(parseInt(str.substring(i, i + 2), 16))
     }
     return new Uint8Array(arr)
   }
@@ -58,27 +58,21 @@ export default class Crypto {
       const data = new TextEncoder().encode(msg)
       const hash = await this.hash(pwd)
 
-      const key = await Crypto.internalCrypto.subtle.importKey(
-        'raw',
-        hash,
-        {name: 'AES-GCM'},
-        false,
-        ['encrypt']
-      )
+      const key = await Crypto.internalCrypto.subtle.importKey("raw", hash, { name: "AES-GCM" }, false, ["encrypt"])
       const rs = await Crypto.internalCrypto.subtle.encrypt(
         {
-          name: 'AES-GCM',
-          iv
+          name: "AES-GCM",
+          iv,
         },
         key,
-        data
+        data,
       )
 
       return {
         iv: this.buffer2hex(iv),
-        data: this.buffer2hex(rs)
+        data: this.buffer2hex(rs),
       }
-    } catch(e) {}
+    } catch (e) {}
 
     return null
   }
@@ -88,24 +82,18 @@ export default class Crypto {
       const iv = cipher.iv
       const data = cipher.data
       const hash = await this.hash(pwd)
-      const key = await Crypto.internalCrypto.subtle.importKey(
-        'raw',
-        hash,
-        {name: 'AES-GCM'},
-        false,
-        ['decrypt']
-      )
+      const key = await Crypto.internalCrypto.subtle.importKey("raw", hash, { name: "AES-GCM" }, false, ["decrypt"])
       const decrypted = await Crypto.internalCrypto.subtle.decrypt(
         {
-          name: 'AES-GCM',
-          iv: this.hex2buffer(iv).buffer
+          name: "AES-GCM",
+          iv: this.hex2buffer(iv).buffer,
         },
         key,
-        this.hex2buffer(data).buffer
+        this.hex2buffer(data).buffer,
       )
 
       return new TextDecoder().decode(decrypted)
-    } catch(e) {}
+    } catch (e) {}
 
     return null
   }

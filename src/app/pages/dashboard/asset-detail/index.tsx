@@ -1,48 +1,46 @@
-import AssetAvatar from "@/app/components/AssetAvatar";
-import AssetBalance from "@/app/components/AssetBalance";
-import { Content, ContentHeader, ContentWrapper } from "@/app/components/ContentWrapper";
-import CopyText from "@/app/components/CopyText";
-import IconExport from "@/app/icons/export";
-import IconImport from "@/app/icons/import";
-import IconReceive from "@/app/icons/receive";
-import IconSend from "@/app/icons/send";
-import { useContextStore } from "@/app/stores/contextStore";
-import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
-import { useNodeRgbContractsQuery } from "@/app/queries";
-import { formatAddress } from "@/lib/utils";
-import { useNavigate, useSearchParams } from "react-router-dom";
-import { formatNumber } from "@/lib/number";
+import AssetAvatar from "@/app/components/AssetAvatar"
+import AssetBalance from "@/app/components/AssetBalance"
+import { Content, ContentHeader, ContentWrapper } from "@/app/components/ContentWrapper"
+import CopyText from "@/app/components/CopyText"
+import IconExport from "@/app/icons/export"
+import IconImport from "@/app/icons/import"
+import IconReceive from "@/app/icons/receive"
+import IconSend from "@/app/icons/send"
+import { useContextStore } from "@/app/stores/contextStore"
+import { Button } from "@/components/ui/button"
+import { Skeleton } from "@/components/ui/skeleton"
+import { useNodeRgbContractsQuery } from "@/app/queries"
+import { formatAddress } from "@/lib/utils"
+import { useNavigate, useSearchParams } from "react-router-dom"
+import { formatNumber } from "@/lib/number"
 
 export default function AssetDetail() {
   const nav = useNavigate()
-  const currentContext = useContextStore((s) => s.currentContext);
+  const currentContext = useContextStore(s => s.currentContext)
   const [search] = useSearchParams()
 
-  const activeNodeId = currentContext?.node_id ?? '';
-  const contractId = search.get("contract_id") ?? "";
+  const activeNodeId = currentContext?.node_id ?? ""
+  const contractId = search.get("contract_id") ?? ""
 
-  const rgbContractsQuery = useNodeRgbContractsQuery(activeNodeId);
+  const rgbContractsQuery = useNodeRgbContractsQuery(activeNodeId)
 
   const contracts = rgbContractsQuery.data?.contracts ?? []
   const asset = contracts.find(c => c.contract_id === contractId)
 
-  if(rgbContractsQuery.isLoading) {
-    return (
-      <Skeleton />
-    )
+  if (rgbContractsQuery.isLoading) {
+    return <Skeleton />
   }
 
-  if(!asset) {
+  if (!asset) {
     return null
   }
 
   return (
     <ContentWrapper className="w-full">
-      <ContentHeader title={asset.name ?? ''} onBack={() => nav(-1)} />
+      <ContentHeader title={asset.name ?? ""} onBack={() => nav(-1)} />
       <Content className="px-3 pt-5 pb-3">
         <div className="pl-2 h-13 flex items-center gap-4">
-          <AssetAvatar className="w-13 h-13 text-lg" name={asset.name ?? ''} />
+          <AssetAvatar className="w-13 h-13 text-lg" name={asset.name ?? ""} />
           <div>
             <div className="text-xl font-bold leading-7">{asset.name}</div>
             <div className="flex gap-3 items-center text-base text-secondary-foreground">
@@ -56,11 +54,7 @@ export default function AssetDetail() {
           <div className="flex h-5 justify-between items-center ">
             <span>Available</span>
             <span>
-              <AssetBalance
-                nodeId={activeNodeId ?? ''}
-                contractId={asset.contract_id}
-                precision={asset.precision ?? 0}
-              />
+              <AssetBalance nodeId={activeNodeId ?? ""} contractId={asset.contract_id} precision={asset.precision ?? 0} />
               <span className="pl-2">{asset.name}</span>
             </span>
           </div>
@@ -71,39 +65,19 @@ export default function AssetDetail() {
         </div>
 
         <div className="mt-6 flex gap-3">
-          <Button
-            variant="destructive"
-            size="lg"
-            className="rounded-full flex-1"
-            onClick={() => nav("/dashboard/receive")}
-          >
+          <Button variant="destructive" size="lg" className="rounded-full flex-1" onClick={() => nav("/dashboard/receive")}>
             <IconReceive />
             <span>Receive</span>
           </Button>
-          <Button
-            variant="destructive"
-            size="lg"
-            className="rounded-full flex-1"
-            onClick={() => nav("/dashboard/send")}
-          >
+          <Button variant="destructive" size="lg" className="rounded-full flex-1" onClick={() => nav("/dashboard/send")}>
             <IconSend />
             <span>Send</span>
           </Button>
-          <Button
-            variant="destructive"
-            size="lg"
-            className="rounded-full flex-1"
-            onClick={() => nav('/dashboard/rgb/import')}
-          >
+          <Button variant="destructive" size="lg" className="rounded-full flex-1" onClick={() => nav("/dashboard/rgb/import")}>
             <IconImport />
             <span>Import</span>
           </Button>
-          <Button
-            variant="destructive"
-            size="lg"
-            className="rounded-full flex-1"
-            onClick={() => nav('/dashboard/rgb/export')}
-          >
+          <Button variant="destructive" size="lg" className="rounded-full flex-1" onClick={() => nav("/dashboard/rgb/export")}>
             <IconExport />
             <span>Export</span>
           </Button>
@@ -126,9 +100,7 @@ export default function AssetDetail() {
           <div className="mt-6 flex gap-3">
             <div className="w-[132px]">
               <label className="text-sm text-secondary-foreground">Total Apply</label>
-              <div className="text-base mt-1">
-                {formatNumber(asset.issued_supply ?? '0', asset.precision ?? 0)}
-              </div>
+              <div className="text-base mt-1">{formatNumber(asset.issued_supply ?? "0", asset.precision ?? 0)}</div>
             </div>
             <div className="">
               <label className="text-sm text-secondary-foreground">Precision</label>

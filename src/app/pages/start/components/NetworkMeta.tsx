@@ -1,6 +1,6 @@
-import IconCloud from "@/app/icons/cloud";
-import IconDisk from "@/app/icons/disk";
-import { Badge } from "@/components/ui/badge";
+import IconCloud from "@/app/icons/cloud"
+import IconDisk from "@/app/icons/disk"
+import { Badge } from "@/components/ui/badge"
 
 interface IProps {
   network: string
@@ -8,16 +8,16 @@ interface IProps {
 }
 
 export default function NetworkMeta(props: IProps) {
-  const network = props.network.toUpperCase();
+  const network = props.network.toUpperCase()
 
-  let variant: any = 'warning'
-  if(network.includes('TEST')) {
-    variant = 'success'
-  } else if(network.includes('REGTEST')) {
-    variant = 'purple'
+  let variant: any = "warning"
+  if (network.includes("TEST")) {
+    variant = "success"
+  } else if (network.includes("REGTEST")) {
+    variant = "purple"
   }
 
-  const TypeCom = props.type === 'Local' ? IconDisk : IconCloud
+  const TypeCom = props.type === "Local" ? IconDisk : IconCloud
 
   return (
     <div className="mt-2 flex items-center gap-2">

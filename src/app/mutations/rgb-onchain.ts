@@ -1,8 +1,4 @@
-import {
-  useMutation,
-  type UseMutationOptions,
-  useQueryClient,
-} from "@tanstack/react-query";
+import { useMutation, type UseMutationOptions, useQueryClient } from "@tanstack/react-query"
 import {
   downloadTransferConsignmentFromLink,
   downloadTransferConsignmentFromLinkWithoutVerify,
@@ -10,40 +6,29 @@ import {
   nodeRgbOnchainPayments,
   nodeRgbOnchainSend,
   nodeRgbOnchainTransferConsignmentAccept,
-} from "@/lib/commands";
-import type { RgbContractsExportBundle } from "@/lib/domain";
-import { queryKeys } from "@/app/queries/queryKeys";
-import { RgbOnchainInvoiceCreateRequest, RgbOnchainInvoiceResponse, RgbOnchainPaymentsResponse, RgbOnchainSendResponse } from "@/lib/sdk/generated-types";
+} from "@/lib/commands"
+import type { RgbContractsExportBundle } from "@/lib/domain"
+import { queryKeys } from "@/app/queries/queryKeys"
+import { RgbOnchainInvoiceCreateRequest, RgbOnchainInvoiceResponse, RgbOnchainPaymentsResponse, RgbOnchainSendResponse } from "@/lib/sdk/generated-types"
 
-function invalidateRgbOnchainState(
-  queryClient: ReturnType<typeof useQueryClient>,
-  nodeId: string,
-) {
+function invalidateRgbOnchainState(queryClient: ReturnType<typeof useQueryClient>, nodeId: string) {
   queryClient.invalidateQueries({
     queryKey: queryKeys.rgbOnchainPaymentsAll(nodeId),
-  });
-  queryClient.invalidateQueries({ queryKey: queryKeys.rgbContracts(nodeId) });
+  })
+  queryClient.invalidateQueries({ queryKey: queryKeys.rgbContracts(nodeId) })
   queryClient.invalidateQueries({
     queryKey: queryKeys.rgbContractsSynced(nodeId),
-  });
+  })
 }
 
 /** Create an RGB onchain invoice. */
 export function useRgbOnchainInvoiceCreateMutation(
-  options?: Omit<
-    UseMutationOptions<
-      RgbOnchainInvoiceResponse,
-      Error,
-      { nodeId: string; request: RgbOnchainInvoiceCreateRequest }
-    >,
-    "mutationFn"
-  >,
+  options?: Omit<UseMutationOptions<RgbOnchainInvoiceResponse, Error, { nodeId: string; request: RgbOnchainInvoiceCreateRequest }>, "mutationFn">,
 ) {
   return useMutation({
-    mutationFn: ({ nodeId, request }) =>
-      nodeRgbOnchainInvoiceCreate(nodeId, request),
+    mutationFn: ({ nodeId, request }) => nodeRgbOnchainInvoiceCreate(nodeId, request),
     ...options,
-  });
+  })
 }
 
 /**
@@ -56,24 +41,24 @@ export function useRgbOnchainSendMutation(
       RgbOnchainSendResponse,
       Error,
       {
-        nodeId: string;
-        request: { invoice: string; fee_rate_sats_per_vb: number };
+        nodeId: string
+        request: { invoice: string; fee_rate_sats_per_vb: number }
       }
     >,
     "mutationFn"
   >,
 ) {
-  const queryClient = useQueryClient();
-  const { onSuccess, ...rest } = options ?? {};
+  const queryClient = useQueryClient()
+  const { onSuccess, ...rest } = options ?? {}
   return useMutation({
     mutationFn: ({ nodeId, request }) => nodeRgbOnchainSend(nodeId, request),
     onSuccess: (...args) => {
-      const { nodeId } = args[1];
-      invalidateRgbOnchainState(queryClient, nodeId);
-      onSuccess?.(...args);
+      const { nodeId } = args[1]
+      invalidateRgbOnchainState(queryClient, nodeId)
+      onSuccess?.(...args)
     },
     ...rest,
-  });
+  })
 }
 
 /**
@@ -82,35 +67,24 @@ export function useRgbOnchainSendMutation(
  */
 export function useRgbOnchainTransferConsignmentAcceptMutation(
   options?: Omit<
-    UseMutationOptions<
-      { contract_id: string; amount: string },
-      Error,
-      { nodeId: string; consignmentLink: string; invoice: string }
-    >,
+    UseMutationOptions<{ contract_id: string; amount: string }, Error, { nodeId: string; consignmentLink: string; invoice: string }>,
     "mutationFn"
   >,
 ) {
-  const queryClient = useQueryClient();
-  const { onSuccess, ...rest } = options ?? {};
+  const queryClient = useQueryClient()
+  const { onSuccess, ...rest } = options ?? {}
   return useMutation({
     mutationFn: async ({ nodeId, consignmentLink, invoice }) => {
-      const data = await downloadTransferConsignmentFromLink(
-        nodeId,
-        consignmentLink,
-      );
-      return nodeRgbOnchainTransferConsignmentAccept(
-        nodeId,
-        invoice,
-        data.archive_base64,
-      );
+      const data = await downloadTransferConsignmentFromLink(nodeId, consignmentLink)
+      return nodeRgbOnchainTransferConsignmentAccept(nodeId, invoice, data.archive_base64)
     },
     onSuccess: (...args) => {
-      const { nodeId } = args[1];
-      invalidateRgbOnchainState(queryClient, nodeId);
-      onSuccess?.(...args);
+      const { nodeId } = args[1]
+      invalidateRgbOnchainState(queryClient, nodeId)
+      onSuccess?.(...args)
     },
     ...rest,
-  });
+  })
 }
 
 /**
@@ -118,34 +92,23 @@ export function useRgbOnchainTransferConsignmentAcceptMutation(
  * export flow to save the archive to disk). Returns the raw bundle.
  */
 export function useDownloadConsignmentWithoutVerifyMutation(
-  options?: Omit<
-    UseMutationOptions<RgbContractsExportBundle, Error, {nodeId: string; fullLink: string}>,
-    "mutationFn"
-  >,
+  options?: Omit<UseMutationOptions<RgbContractsExportBundle, Error, { nodeId: string; fullLink: string }>, "mutationFn">,
 ) {
   return useMutation({
-    mutationFn: ({nodeId, fullLink}) =>
-      downloadTransferConsignmentFromLinkWithoutVerify(nodeId, fullLink),
+    mutationFn: ({ nodeId, fullLink }) => downloadTransferConsignmentFromLinkWithoutVerify(nodeId, fullLink),
     ...options,
-  });
+  })
 }
 
 /** Find an RGB onchain payment by invoice text. */
 export function useRgbOnchainPaymentLookupMutation(
-  options?: Omit<
-    UseMutationOptions<
-      RgbOnchainPaymentsResponse["payments"][number] | null,
-      Error,
-      { nodeId: string; invoice: string }
-    >,
-    "mutationFn"
-  >,
+  options?: Omit<UseMutationOptions<RgbOnchainPaymentsResponse["payments"][number] | null, Error, { nodeId: string; invoice: string }>, "mutationFn">,
 ) {
   return useMutation({
     mutationFn: async ({ nodeId, invoice }) => {
-      const data = await nodeRgbOnchainPayments(nodeId);
-      return data.payments.find((item: any) => item.invoice?.trim() === invoice) ?? null;
+      const data = await nodeRgbOnchainPayments(nodeId)
+      return data.payments.find((item: any) => item.invoice?.trim() === invoice) ?? null
     },
     ...options,
-  });
+  })
 }

@@ -1,4 +1,4 @@
-import type { UseQueryOptions } from "@tanstack/react-query";
+import type { UseQueryOptions } from "@tanstack/react-query"
 
 /**
  * Merges a caller's per-query options with the default "disabled when there
@@ -15,21 +15,18 @@ export function mergeNodeOptions<T>(
   nodeId: string | null | undefined,
   options?:
     | (Omit<UseQueryOptions<T>, "queryKey" | "queryFn"> & {
-        enabled?: boolean;
+        enabled?: boolean
       })
     | undefined,
   extraEnabled?: boolean,
 ) {
-  const callerEnabled = options?.enabled;
-  const hasNodeId = !!nodeId;
-  const hasPayload = extraEnabled ?? true;
+  const callerEnabled = options?.enabled
+  const hasNodeId = !!nodeId
+  const hasPayload = extraEnabled ?? true
 
-  const enabled =
-    callerEnabled === undefined
-      ? hasNodeId && hasPayload
-      : callerEnabled && hasNodeId && hasPayload;
+  const enabled = callerEnabled === undefined ? hasNodeId && hasPayload : callerEnabled && hasNodeId && hasPayload
 
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const { enabled: _omit, ...rest } = options ?? {};
-  return { enabled, ...rest };
+  const { enabled: _omit, ...rest } = options ?? {}
+  return { enabled, ...rest }
 }

@@ -1,15 +1,15 @@
-import IconSuccess from "@/app/icons/success";
-import { Button } from "@/components/ui/button";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import IconSuccess from "@/app/icons/success"
+import { Button } from "@/components/ui/button"
+import { useNavigate, useSearchParams } from "react-router-dom"
 
 export default function PaySuccess() {
-  const navigate = useNavigate();
+  const navigate = useNavigate()
   const [search] = useSearchParams()
-  const amount = search.get('amount') ?? "";
-  const symbol = search.get('symbol') ?? "";
+  const amount = search.get("amount") ?? ""
+  const symbol = search.get("symbol") ?? ""
 
   const goback = () => {
-    navigate("/dashboard", { replace: true });
+    navigate("/dashboard", { replace: true })
   }
 
   return (
@@ -23,12 +23,9 @@ export default function PaySuccess() {
         <span className="pl-2 text-[22px] font-bold">{symbol}</span>
       </div>
       <div className="mt-10">
-        <Button
-          size="lg"
-          variant="destructive"
-          className="w-full rounded-full"
-          onClick={goback}
-        >Back To Wallet</Button>
+        <Button size="lg" variant="destructive" className="w-full rounded-full" onClick={goback}>
+          Back To Wallet
+        </Button>
       </div>
     </div>
   )

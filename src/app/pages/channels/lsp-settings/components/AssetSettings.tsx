@@ -1,70 +1,63 @@
-import Empty from "@/app/components/Empty";
-import IconPlus from "@/app/icons/IconPlus";
-import { useNodeCurrentLspPricing } from "@/app/queries/lsp";
-import { useContextStore } from "@/app/stores/contextStore";
-import { Button } from "@/components/ui/button";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { errorToText } from "@/lib/errorToText";
-import { formatNumber } from "@/lib/number";
-import { LspPricing } from "@/lib/sdk/types";
-import { useEffect, useState } from "react";
-import { toast } from "sonner";
-import AddDialog from "./AddDialog";
+import Empty from "@/app/components/Empty"
+import IconPlus from "@/app/icons/IconPlus"
+import { useNodeCurrentLspPricing } from "@/app/queries/lsp"
+import { useContextStore } from "@/app/stores/contextStore"
+import { Button } from "@/components/ui/button"
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
+import { errorToText } from "@/lib/errorToText"
+import { formatNumber } from "@/lib/number"
+import { LspPricing } from "@/lib/sdk/types"
+import { useEffect, useState } from "react"
+import { toast } from "sonner"
+import AddDialog from "./AddDialog"
 
 export function AssetSettings() {
-  const currentContext = useContextStore((s) => s.currentContext);
-  const activeNodeId = currentContext?.node_id;
-  const [showDialog, setShowDialog] = useState(false);
-  const [loading, setLoading] = useState(false);
-  const [data, setData] = useState<LspPricing | null>(null);
-  const [editingAssetId, setEditingAssetId] = useState<string>("");
+  const currentContext = useContextStore(s => s.currentContext)
+  const activeNodeId = currentContext?.node_id
+  const [showDialog, setShowDialog] = useState(false)
+  const [loading, setLoading] = useState(false)
+  const [data, setData] = useState<LspPricing | null>(null)
+  const [editingAssetId, setEditingAssetId] = useState<string>("")
 
   const pricingQuery = useNodeCurrentLspPricing(activeNodeId, {
-    enabled: false
-  });
+    enabled: false,
+  })
 
   const initForm = async () => {
-    if(!activeNodeId) return;
+    if (!activeNodeId) return
     try {
-      setLoading(true);
-      const pricing = await pricingQuery.refetch();
-      if(pricing.data) {
-        setData(pricing.data);
+      setLoading(true)
+      const pricing = await pricingQuery.refetch()
+      if (pricing.data) {
+        setData(pricing.data)
       }
-    } catch(e) {
-      toast.error(errorToText(e));
+    } catch (e) {
+      toast.error(errorToText(e))
     } finally {
-      setLoading(false);
+      setLoading(false)
     }
   }
 
   useEffect(() => {
-    initForm();
+    initForm()
   }, [activeNodeId])
 
   const add = () => {
-    setShowDialog(true);
+    setShowDialog(true)
   }
 
-
   const renderContent = () => {
-    const list = data?.assets || [];
+    const list = data?.assets || []
 
-    if(!loading && list.length === 0) {
+    if (!loading && list.length === 0) {
       return (
         <div className="h-[200px] flex items-center justify-center">
           <Empty
             title="No assets"
             subTitle="There are no assets available."
             action={
-              <Button
-                type="button"
-                size="lg"
-                variant="destructive"
-                className="rounded-full"
-                onClick={add}
-              >
-                <IconPlus style={{width: '20px', height: '20px'}} />
+              <Button type="button" size="lg" variant="destructive" className="rounded-full" onClick={add}>
+                <IconPlus style={{ width: "20px", height: "20px" }} />
                 <span>Add Asset</span>
               </Button>
             }
@@ -75,7 +68,7 @@ export function AssetSettings() {
 
     return (
       <>
-        <Table style={{minWidth: 'max-content'}}>
+        <Table style={{ minWidth: "max-content" }}>
           <TableHeader>
             <TableRow className="hover:bg-transparent">
               <TableHead>ASSET</TableHead>
@@ -87,47 +80,32 @@ export function AssetSettings() {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {list.map((v) => {
-                return (
-                  <TableRow
-                    key={v.asset_id}
-                    className="h-14 cursor-pointer"
-                    onClick={() => {
-                      setEditingAssetId(v.asset_id);
-                      setShowDialog(true);
-                    }}
-                  >
-                    <TableCell>
-                      {v.ticker}
-                    </TableCell>
-                    <TableCell>
-                      {v.asset_unit_price_sat}
-                    </TableCell>
-                    <TableCell>
-                      {v.asset_rent_ppm_per_year}
-                    </TableCell>
-                    <TableCell>
-                      {formatNumber(v.min_lsp_asset_balance, v.precision)}
-                    </TableCell>
-                    <TableCell>
-                      {formatNumber(v.max_lsp_asset_balance, v.precision)}
-                    </TableCell>
-                    {/* <TableCell>
+            {list.map(v => {
+              return (
+                <TableRow
+                  key={v.asset_id}
+                  className="h-14 cursor-pointer"
+                  onClick={() => {
+                    setEditingAssetId(v.asset_id)
+                    setShowDialog(true)
+                  }}>
+                  <TableCell>{v.ticker}</TableCell>
+                  <TableCell>{v.asset_unit_price_sat}</TableCell>
+                  <TableCell>{v.asset_rent_ppm_per_year}</TableCell>
+                  <TableCell>{formatNumber(v.min_lsp_asset_balance, v.precision)}</TableCell>
+                  <TableCell>{formatNumber(v.max_lsp_asset_balance, v.precision)}</TableCell>
+                  {/* <TableCell>
                       {v.max_client_asset_balance}
                     </TableCell> */}
-                  </TableRow>
-                )
+                </TableRow>
+              )
             })}
           </TableBody>
         </Table>
 
-        <Button
-          type="button"
-          size="lg"
-          variant="destructive"
-          className="w-full rounded-full"
-          onClick={add}
-        >Add Asset</Button>
+        <Button type="button" size="lg" variant="destructive" className="w-full rounded-full" onClick={add}>
+          Add Asset
+        </Button>
       </>
     )
   }
@@ -136,19 +114,17 @@ export function AssetSettings() {
     <>
       {renderContent()}
 
-      {
-        showDialog && data !== null ? (
-          <AddDialog
-            data={data}
-            editingAssetId={editingAssetId}
-            onClose={() => {
-              setShowDialog(false)
-              setEditingAssetId("");
-            }}
-            onSuccess={() => initForm()}
-          />
-        ) : null
-      }
+      {showDialog && data !== null ? (
+        <AddDialog
+          data={data}
+          editingAssetId={editingAssetId}
+          onClose={() => {
+            setShowDialog(false)
+            setEditingAssetId("")
+          }}
+          onSuccess={() => initForm()}
+        />
+      ) : null}
     </>
   )
 }

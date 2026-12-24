@@ -1,8 +1,8 @@
-import ImportStep from "@/app/components/ImportStep";
-import { Button } from "@/components/ui/button";
-import { Field, FieldLabel } from "@/components/ui/field";
-import { Input } from "@/components/ui/input";
-import { readText } from '@tauri-apps/plugin-clipboard-manager'
+import ImportStep from "@/app/components/ImportStep"
+import { Button } from "@/components/ui/button"
+import { Field, FieldLabel } from "@/components/ui/field"
+import { Input } from "@/components/ui/input"
+import { readText } from "@tauri-apps/plugin-clipboard-manager"
 
 interface IProps {
   contractIdInput: string
@@ -12,35 +12,33 @@ interface IProps {
   onNext: () => void
 }
 export default function Import1(props: IProps) {
-  const { contractIdInput, setContractIdInput } = props;
+  const { contractIdInput, setContractIdInput } = props
 
   const pasteText = async () => {
     try {
-      const text = await readText();
-      setContractIdInput(text);
-    } catch(e) {
+      const text = await readText()
+      setContractIdInput(text)
+    } catch (e) {
       console.log(e)
     }
   }
 
   return (
     <div>
-      <ImportStep title="Identify" current={'01'} total="04" />
+      <ImportStep title="Identify" current={"01"} total="04" />
       <div className="mt-10">
         <Field>
           <FieldLabel>Contract ID</FieldLabel>
           <Input
             value={contractIdInput}
-            onChange={(e) => setContractIdInput(e.currentTarget.value)}
+            onChange={e => setContractIdInput(e.currentTarget.value)}
             placeholder="Contract ID"
             inputMode="numeric"
             className="h-13 rounded-2xl pr-20"
             slot={
-              <Button
-                variant="destructive"
-                className="w-14 h-7 rounded-full text-sm"
-                onClick={pasteText}
-              >Paste</Button>
+              <Button variant="destructive" className="w-14 h-7 rounded-full text-sm" onClick={pasteText}>
+                Paste
+              </Button>
             }
           />
         </Field>
@@ -49,14 +47,9 @@ export default function Import1(props: IProps) {
           <div className="mt-2">Ensure the asset has at least one confirmed transaction.</div>
         </div>
         <div className="mt-10">
-          <Button
-            size="lg"
-            variant="white"
-            className="w-full rounded-full"
-            loading={props.loading}
-            disabled={props.disabled}
-            onClick={props.onNext}
-          >Identify Asset</Button>
+          <Button size="lg" variant="white" className="w-full rounded-full" loading={props.loading} disabled={props.disabled} onClick={props.onNext}>
+            Identify Asset
+          </Button>
         </div>
       </div>
     </div>

@@ -1,96 +1,85 @@
-import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
-import { Field, FieldError, FieldLabel } from "@/components/ui/field";
-import { ComplexInput } from "@/components/ui/input";
-import Fee from "./Fee";
-import { useRef, useState } from "react";
-import CopyText from "./CopyText";
-import Row from "./Row";
-import WalletBtcBalance from "./WalletBtcBalance";
-import { useContextStore } from "../stores/contextStore";
-import {
-  useNodeWalletL1UtxosMutation,
-  useNodeRgbNewAddressMutation,
-  useNodeWalletNewAddressMutation,
-  useRgbUtxosFundMutation,
-} from "@/app/mutations";
-import { toast } from "sonner";
-import { errorToText } from "@/lib/errorToText";
-import { formatAddress, selectUtxos } from "@/lib/utils";
+import { Button } from "@/components/ui/button"
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
+import { Field, FieldError, FieldLabel } from "@/components/ui/field"
+import { ComplexInput } from "@/components/ui/input"
+import Fee from "./Fee"
+import { useRef, useState } from "react"
+import CopyText from "./CopyText"
+import Row from "./Row"
+import WalletBtcBalance from "./WalletBtcBalance"
+import { useContextStore } from "../stores/contextStore"
+import { useNodeWalletL1UtxosMutation, useNodeRgbNewAddressMutation, useNodeWalletNewAddressMutation, useRgbUtxosFundMutation } from "@/app/mutations"
+import { toast } from "sonner"
+import { errorToText } from "@/lib/errorToText"
+import { formatAddress, selectUtxos } from "@/lib/utils"
 
 interface IProps {
-  onClose: () => void;
+  onClose: () => void
 }
 export default function CreateUtxoDialog(props: IProps) {
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(false);
-  const [step, setStep] = useState<"form" | "preview">("form");
-  const [feeRate, setFeeRate] = useState("0");
-  const [amount, setAmount] = useState("");
-  const [to, setTo] = useState("");
-  const [changeAddress, setChangeAddress] = useState("");
-  const currentContext = useContextStore((state) => state.currentContext);
-  const balance = useRef("0");
-  const rgbNewAddressMutation = useNodeRgbNewAddressMutation();
-  const walletNewAddressMutation = useNodeWalletNewAddressMutation();
-  const walletL1UtxosMutation = useNodeWalletL1UtxosMutation();
-  const rgbUtxosFundMutation = useRgbUtxosFundMutation();
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState(false)
+  const [step, setStep] = useState<"form" | "preview">("form")
+  const [feeRate, setFeeRate] = useState("0")
+  const [amount, setAmount] = useState("")
+  const [to, setTo] = useState("")
+  const [changeAddress, setChangeAddress] = useState("")
+  const currentContext = useContextStore(state => state.currentContext)
+  const balance = useRef("0")
+  const rgbNewAddressMutation = useNodeRgbNewAddressMutation()
+  const walletNewAddressMutation = useNodeWalletNewAddressMutation()
+  const walletL1UtxosMutation = useNodeWalletL1UtxosMutation()
+  const rgbUtxosFundMutation = useRgbUtxosFundMutation()
 
   const next = async () => {
     if (!currentContext) {
-      return;
+      return
     }
 
     if (BigInt(amount) >= BigInt(balance.current)) {
-      setError(true);
-      return;
+      setError(true)
+      return
     }
 
     try {
-      setLoading(true);
-      const nodeId = currentContext.node_id ?? "";
+      setLoading(true)
+      const nodeId = currentContext.node_id ?? ""
 
       // prepare to & change address
-      const rgbAddress = await rgbNewAddressMutation.mutateAsync(nodeId);
-      const changeAddress = await walletNewAddressMutation.mutateAsync(nodeId);
+      const rgbAddress = await rgbNewAddressMutation.mutateAsync(nodeId)
+      const changeAddress = await walletNewAddressMutation.mutateAsync(nodeId)
 
-      setTo(rgbAddress.address);
-      setChangeAddress(changeAddress.address);
-      setStep("preview");
+      setTo(rgbAddress.address)
+      setChangeAddress(changeAddress.address)
+      setStep("preview")
     } catch (e) {
-      toast.error(errorToText(e));
+      toast.error(errorToText(e))
     } finally {
-      setLoading(false);
+      setLoading(false)
     }
-  };
+  }
 
   const pay = async () => {
     if (!currentContext) {
-      return;
+      return
     }
 
     try {
-      setLoading(true);
+      setLoading(true)
 
-      const nodeId = currentContext.node_id;
+      const nodeId = currentContext.node_id
 
       // 1. Query unspent UTXOs
-      const utxos = await walletL1UtxosMutation.mutateAsync(nodeId);
-      const selected = selectUtxos(utxos.utxos, amount);
+      const utxos = await walletL1UtxosMutation.mutateAsync(nodeId)
+      const selected = selectUtxos(utxos.utxos, amount)
 
       // 2. Create UTXO
-      const inputs = selected.map((utxo) => {
+      const inputs = selected.map(utxo => {
         return {
           outpoint: utxo.outpoint,
-        };
-      });
-      const outputs = [{ address: to, value_sats: amount }];
+        }
+      })
+      const outputs = [{ address: to, value_sats: amount }]
       await rgbUtxosFundMutation.mutateAsync({
         nodeId,
         request: {
@@ -99,23 +88,23 @@ export default function CreateUtxoDialog(props: IProps) {
           change_address: changeAddress,
           fee_rate_sats_per_vb: Number(feeRate),
         },
-      });
+      })
 
-      toast.success("UTXO created successfully");
-      props.onClose();
+      toast.success("UTXO created successfully")
+      props.onClose()
     } catch (e) {
-      toast.error(errorToText(e));
+      toast.error(errorToText(e))
     } finally {
-      setLoading(false);
+      setLoading(false)
     }
-  };
+  }
 
   const changeAmount = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setAmount(e.target.value);
+    setAmount(e.target.value)
     if (error) {
-      setError(false);
+      setError(false)
     }
-  };
+  }
 
   const renderContent = () => {
     if (step === "preview") {
@@ -129,9 +118,7 @@ export default function CreateUtxoDialog(props: IProps) {
               <span className="text-[34px]">{amount}</span>
               <span className="pl-2 text-xl">sats</span>
             </div>
-            <div className="mt-2 text-xs text-secondary-foreground font-normal">
-              UTXO Value
-            </div>
+            <div className="mt-2 text-xs text-secondary-foreground font-normal">UTXO Value</div>
           </div>
           <div className="bg-background-2 rounded-3xl p-4 space-y-4">
             <Row
@@ -151,29 +138,15 @@ export default function CreateUtxoDialog(props: IProps) {
             <Row label="Fee Rate" value={`${feeRate} sats/vb`} />
           </div>
           <DialogFooter>
-            <Button
-              variant="destructive"
-              type="button"
-              size="lg"
-              className="rounded-full flex-1"
-              disabled={loading}
-              onClick={props.onClose}
-            >
+            <Button variant="destructive" type="button" size="lg" className="rounded-full flex-1" disabled={loading} onClick={props.onClose}>
               Reject
             </Button>
-            <Button
-              variant="white"
-              type="button"
-              size="lg"
-              className="rounded-full flex-1"
-              loading={loading}
-              onClick={pay}
-            >
+            <Button variant="white" type="button" size="lg" className="rounded-full flex-1" loading={loading} onClick={pay}>
               Pay & Create
             </Button>
           </DialogFooter>
         </DialogContent>
-      );
+      )
     }
 
     return (
@@ -197,10 +170,7 @@ export default function CreateUtxoDialog(props: IProps) {
             bottom={
               <span className="text-xs text-secondary-foreground">
                 <span>Available: </span>
-                <WalletBtcBalance
-                  nodeId={currentContext?.node_id ?? ""}
-                  onBalanceLoad={(v) => (balance.current = v)}
-                />
+                <WalletBtcBalance nodeId={currentContext?.node_id ?? ""} onBalanceLoad={v => (balance.current = v)} />
               </span>
             }
           />
@@ -214,34 +184,20 @@ export default function CreateUtxoDialog(props: IProps) {
         </Field>
 
         <DialogFooter>
-          <Button
-            variant="destructive"
-            type="button"
-            size="lg"
-            className="rounded-full flex-1"
-            onClick={props.onClose}
-          >
+          <Button variant="destructive" type="button" size="lg" className="rounded-full flex-1" onClick={props.onClose}>
             Cancel
           </Button>
-          <Button
-            variant="white"
-            type="button"
-            size="lg"
-            className="rounded-full flex-1"
-            disabled={loading}
-            loading={loading}
-            onClick={next}
-          >
+          <Button variant="white" type="button" size="lg" className="rounded-full flex-1" disabled={loading} loading={loading} onClick={next}>
             Review
           </Button>
         </DialogFooter>
       </DialogContent>
-    );
-  };
+    )
+  }
 
   return (
     <Dialog open onOpenChange={props.onClose}>
       {renderContent()}
     </Dialog>
-  );
+  )
 }

@@ -1,37 +1,37 @@
 export function errorToText(err: unknown): string {
-  if (!err) return "Unknown error";
-  if (typeof err === "string") return err;
+  if (!err) return "Unknown error"
+  if (typeof err === "string") return err
   if (typeof err === "object") {
-    const maybe = err as { message?: string; hint?: unknown; error?: unknown; code?: unknown; status?: unknown };
+    const maybe = err as { message?: string; hint?: unknown; error?: unknown; code?: unknown; status?: unknown }
 
     if (typeof maybe.hint === "string" && maybe.hint.startsWith("{")) {
       try {
-        const obj = JSON.parse(maybe.hint);
-        let msg = "";
+        const obj = JSON.parse(maybe.hint)
+        let msg = ""
         if (obj.message) {
-          msg = obj.message;
+          msg = obj.message
         } else if (obj.error) {
-          msg = obj.error;
-        } else if(obj.hint) {
-          msg = obj.hint;
+          msg = obj.error
+        } else if (obj.hint) {
+          msg = obj.hint
         }
-        return msg;
+        return msg
       } catch {
         // ignore JSON parse errors
       }
     }
 
-    if(typeof maybe.hint === "string") {
-      return maybe.hint;
+    if (typeof maybe.hint === "string") {
+      return maybe.hint
     }
 
     if (maybe.message) {
-      return maybe.message;
+      return maybe.message
     }
   }
   try {
-    return JSON.stringify(err);
+    return JSON.stringify(err)
   } catch {
-    return String(err);
+    return String(err)
   }
 }

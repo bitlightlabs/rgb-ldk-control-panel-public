@@ -1,51 +1,51 @@
-import AssetAvatar from "@/app/components/AssetAvatar";
-import Row from "@/app/components/Row";
-import { useNodeRfqBuyConfirmMutation } from "@/app/mutations/rfq";
-import { useContextStore } from "@/app/stores/contextStore";
-import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { errorToText } from "@/lib/errorToText";
-import { formatNumber } from "@/lib/number";
-import type {  RfqTermsDto } from "@/lib/sdk/generated-types";
-import { useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { toast } from "sonner";
+import AssetAvatar from "@/app/components/AssetAvatar"
+import Row from "@/app/components/Row"
+import { useNodeRfqBuyConfirmMutation } from "@/app/mutations/rfq"
+import { useContextStore } from "@/app/stores/contextStore"
+import { Button } from "@/components/ui/button"
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
+import { errorToText } from "@/lib/errorToText"
+import { formatNumber } from "@/lib/number"
+import type { RfqTermsDto } from "@/lib/sdk/generated-types"
+import { useState } from "react"
+import { useNavigate } from "react-router-dom"
+import { toast } from "sonner"
 
 interface IProps {
   executionId: string
   quoteTerms: RfqTermsDto
-  assetName: string;
-  assetPrecision: number;
-  onClose: () => void;
+  assetName: string
+  assetPrecision: number
+  onClose: () => void
 }
 export default function BuyDialog(props: IProps) {
-  const { quoteTerms, assetName, assetPrecision } = props;
-  const nav = useNavigate();
-  const currentContext = useContextStore((s) => s.currentContext);
-  const activeNodeId = currentContext?.node_id;
-  const [loading, setLoading] = useState(false);
+  const { quoteTerms, assetName, assetPrecision } = props
+  const nav = useNavigate()
+  const currentContext = useContextStore(s => s.currentContext)
+  const activeNodeId = currentContext?.node_id
+  const [loading, setLoading] = useState(false)
 
-  const nodeRfqBuyConfirmMutation = useNodeRfqBuyConfirmMutation();
+  const nodeRfqBuyConfirmMutation = useNodeRfqBuyConfirmMutation()
 
   const pay = async () => {
-    if(!props.executionId) {
-      return;
+    if (!props.executionId) {
+      return
     }
 
     try {
-      setLoading(true);
+      setLoading(true)
 
       // Confirm buy
       await nodeRfqBuyConfirmMutation.mutateAsync({
         nodeId: activeNodeId!,
-        executionId: props.executionId
-      });
+        executionId: props.executionId,
+      })
 
-      nav('/dashboard/channels/rfq/buy-invoice?execution_id=' + props.executionId)
-    } catch(e) {
+      nav("/dashboard/channels/rfq/buy-invoice?execution_id=" + props.executionId)
+    } catch (e) {
       toast.error(errorToText(e))
     } finally {
-      setLoading(false);
+      setLoading(false)
     }
   }
 
@@ -55,39 +55,29 @@ export default function BuyDialog(props: IProps) {
         <DialogHeader>
           <DialogTitle>Buy Confirm</DialogTitle>
         </DialogHeader>
-        
+
         <div className="relative flex justify-between items-center">
           <div>
             <label className="text-xs text-secondary-foreground">Total To Pay</label>
             <div className="mt-2 leading-10">
-              <span className="text-[34px] font-bold">
-                {formatNumber(quoteTerms.invoice_amount_msat, 3)}
-              </span>
+              <span className="text-[34px] font-bold">{formatNumber(quoteTerms.invoice_amount_msat, 3)}</span>
               <span className="text-xl font-bold ml-1">sats</span>
             </div>
           </div>
           <div>
-            <AssetAvatar
-              className="w-10 h-10"
-              name="BTC"
-            />
+            <AssetAvatar className="w-10 h-10" name="BTC" />
           </div>
         </div>
         <div className="relative flex justify-between items-center">
           <div>
             <label className="text-xs text-secondary-foreground">Receive</label>
             <div className="mt-2 leading-10">
-              <span className="text-[34px] font-bold">
-                {formatNumber(quoteTerms.rgb_amount, assetPrecision)}
-              </span>
+              <span className="text-[34px] font-bold">{formatNumber(quoteTerms.rgb_amount, assetPrecision)}</span>
               <span className="text-xl font-bold ml-1">{assetName}</span>
             </div>
           </div>
           <div>
-            <AssetAvatar
-              className="w-10 h-10"
-              name={assetName}
-            />
+            <AssetAvatar className="w-10 h-10" name={assetName} />
           </div>
         </div>
 
@@ -96,34 +86,23 @@ export default function BuyDialog(props: IProps) {
             <Row
               className="text-secondary-foreground"
               label="Expires Time"
-              value={<span className="font-medium text-foreground">
-                {new Date(Number(quoteTerms.accept_before_unix_ms)).toLocaleString()}
-              </span>}
+              value={<span className="font-medium text-foreground">{new Date(Number(quoteTerms.accept_before_unix_ms)).toLocaleString()}</span>}
             />
             <Row
               className="text-secondary-foreground"
               label="Carrier"
-              value={<span className="font-medium text-foreground">
-                {formatNumber(quoteTerms.carrier_msat, 3)} sats
-              </span>}
+              value={<span className="font-medium text-foreground">{formatNumber(quoteTerms.carrier_msat, 3)} sats</span>}
             />
           </div>
         </div>
         <div className="flex items-center gap-3">
-          <Button
-            variant="destructive"
-            size="lg"
-            className="w-full rounded-full"
-            onClick={props.onClose}
-          >Back</Button>
+          <Button variant="destructive" size="lg" className="w-full rounded-full" onClick={props.onClose}>
+            Back
+          </Button>
 
-          <Button
-            variant="white"
-            size="lg"
-            className="w-full rounded-full"
-            loading={loading}
-            onClick={pay}
-          >Confirm</Button>
+          <Button variant="white" size="lg" className="w-full rounded-full" loading={loading} onClick={pay}>
+            Confirm
+          </Button>
         </div>
       </DialogContent>
     </Dialog>

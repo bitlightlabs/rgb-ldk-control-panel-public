@@ -1,16 +1,10 @@
-import { useMemo, useState, useEffect } from "react";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Separator } from "@/components/ui/separator";
+import { useMemo, useState, useEffect } from "react"
+import { Badge } from "@/components/ui/badge"
+import { Button } from "@/components/ui/button"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
+import { Separator } from "@/components/ui/separator"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -18,8 +12,8 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import type { NodeContext, RgbContractsExportBundle } from "@/lib/domain";
+} from "@/components/ui/dropdown-menu"
+import type { NodeContext, RgbContractsExportBundle } from "@/lib/domain"
 import {
   useRgbContractBalanceMutation,
   useRgbContractExportBundleMutation,
@@ -28,9 +22,9 @@ import {
   useRgbLnInvoiceCreateMutation,
   useRgbLnPayMutation,
   useRgbSyncMutation,
-} from "@/app/mutations";
-import { errorToText } from "@/lib/errorToText";
-import { RgbContractBalanceResponse } from "@/lib/sdk/generated-types";
+} from "@/app/mutations"
+import { errorToText } from "@/lib/errorToText"
+import { RgbContractBalanceResponse } from "@/lib/sdk/generated-types"
 
 function NodePicker({
   label,
@@ -38,56 +32,33 @@ function NodePicker({
   value,
   onChange,
 }: {
-  label: string;
-  contexts: NodeContext[];
-  value: string | null;
-  onChange: (nodeId: string) => void;
+  label: string
+  contexts: NodeContext[]
+  value: string | null
+  onChange: (nodeId: string) => void
 }) {
-  const active = contexts.find((c) => c.node_id === value) ?? null;
+  const active = contexts.find(c => c.node_id === value) ?? null
   return (
     <div className="grid gap-2">
       <Label>{label}</Label>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button
-            variant="outline"
-            type="button"
-            className="justify-between"
-            data-testid={`rgb-ln-picker-${label
-              .toLowerCase()
-              .replace(/\s+/g, "-")}-trigger`}
-          >
-            <span className="truncate">
-              {active ? active.display_name : "Pick a node…"}
-            </span>
-            <span className="ml-2 shrink-0 font-mono text-xs ui-muted">
-              {active ? active.node_id.slice(0, 8) : ""}
-            </span>
+          <Button variant="outline" type="button" className="justify-between" data-testid={`rgb-ln-picker-${label.toLowerCase().replace(/\s+/g, "-")}-trigger`}>
+            <span className="truncate">{active ? active.display_name : "Pick a node…"}</span>
+            <span className="ml-2 shrink-0 font-mono text-xs ui-muted">{active ? active.node_id.slice(0, 8) : ""}</span>
           </Button>
         </DropdownMenuTrigger>
-        <DropdownMenuContent
-          className="w-[520px]"
-          align="start"
-          data-testid={`rgb-ln-picker-${label
-            .toLowerCase()
-            .replace(/\s+/g, "-")}-menu`}
-        >
+        <DropdownMenuContent className="w-[520px]" align="start" data-testid={`rgb-ln-picker-${label.toLowerCase().replace(/\s+/g, "-")}-menu`}>
           <DropdownMenuLabel>Nodes</DropdownMenuLabel>
           <DropdownMenuSeparator />
           {contexts.length === 0 ? (
             <DropdownMenuItem disabled>No nodes</DropdownMenuItem>
           ) : (
-            contexts.map((c) => (
-              <DropdownMenuItem
-                key={c.node_id}
-                onClick={() => onChange(c.node_id)}
-                data-testid={`rgb-ln-picker-item-${c.node_id}`}
-              >
+            contexts.map(c => (
+              <DropdownMenuItem key={c.node_id} onClick={() => onChange(c.node_id)} data-testid={`rgb-ln-picker-item-${c.node_id}`}>
                 <div className="min-w-0">
                   <div className="truncate text-sm">{c.display_name}</div>
-                  <div className="truncate font-mono text-xs ui-muted">
-                    {c.main_api_base_url}
-                  </div>
+                  <div className="truncate font-mono text-xs ui-muted">{c.main_api_base_url}</div>
                 </div>
               </DropdownMenuItem>
             ))
@@ -102,255 +73,190 @@ function NodePicker({
             height: 1,
             opacity: 1,
           }}
-          aria-hidden="true"
-        >
-          {contexts.map((c) => (
+          aria-hidden="true">
+          {contexts.map(c => (
             <button
               key={c.node_id}
               type="button"
-              data-testid={`rgb-ln-picker-${label
-                .toLowerCase()
-                .replace(/\s+/g, "-")}-hack-${c.node_id}`}
+              data-testid={`rgb-ln-picker-${label.toLowerCase().replace(/\s+/g, "-")}-hack-${c.node_id}`}
               onClick={() => onChange(c.node_id)}
             />
           ))}
         </div>
       </DropdownMenu>
     </div>
-  );
+  )
 }
 
-export function RgbLnPanel({
-  contexts,
-  activeNodeId,
-}: {
-  contexts: NodeContext[];
-  activeNodeId: string;
-}) {
-  const otherNodeId = useMemo(
-    () => contexts.find((c) => c.node_id !== activeNodeId)?.node_id ?? null,
-    [activeNodeId, contexts]
-  );
+export function RgbLnPanel({ contexts, activeNodeId }: { contexts: NodeContext[]; activeNodeId: string }) {
+  const otherNodeId = useMemo(() => contexts.find(c => c.node_id !== activeNodeId)?.node_id ?? null, [activeNodeId, contexts])
 
-  const [issuerNodeId, setIssuerNodeId] = useState<string | null>(
-    activeNodeId ?? null
-  );
-  const [receiverNodeId, setReceiverNodeId] = useState<string | null>(
-    otherNodeId
-  );
-  const [payerNodeId, setPayerNodeId] = useState<string | null>(
-    activeNodeId ?? null
-  );
+  const [issuerNodeId, setIssuerNodeId] = useState<string | null>(activeNodeId ?? null)
+  const [receiverNodeId, setReceiverNodeId] = useState<string | null>(otherNodeId)
+  const [payerNodeId, setPayerNodeId] = useState<string | null>(activeNodeId ?? null)
 
   useEffect(() => {
     if (activeNodeId) {
-      setIssuerNodeId((prev) => prev ?? activeNodeId);
-      setPayerNodeId((prev) => prev ?? activeNodeId);
+      setIssuerNodeId(prev => prev ?? activeNodeId)
+      setPayerNodeId(prev => prev ?? activeNodeId)
     }
-  }, [activeNodeId]);
+  }, [activeNodeId])
 
   useEffect(() => {
     if (otherNodeId) {
-      setReceiverNodeId((prev) => prev ?? otherNodeId);
+      setReceiverNodeId(prev => prev ?? otherNodeId)
     }
-  }, [otherNodeId]);
+  }, [otherNodeId])
 
-  const [issuerName, setIssuerName] = useState("issuer");
-  const [contractName, setContractName] = useState("DemoRGB20");
-  const [ticker, setTicker] = useState("RGB20");
-  const [precision, setPrecision] = useState("0");
-  const [issuedSupply, setIssuedSupply] = useState("1000000");
+  const [issuerName, setIssuerName] = useState("issuer")
+  const [contractName, setContractName] = useState("DemoRGB20")
+  const [ticker, setTicker] = useState("RGB20")
+  const [precision, setPrecision] = useState("0")
+  const [issuedSupply, setIssuedSupply] = useState("1000000")
 
-  const [issuedContractId, setIssuedContractId] = useState<string | null>(null);
-  const [issuedAssetContractId, setIssuedAssetContractId] = useState<
-    string | null
-  >(null);
-  const [lastExport, setLastExport] = useState<RgbContractsExportBundle | null>(
-    null
-  );
+  const [issuedContractId, setIssuedContractId] = useState<string | null>(null)
+  const [issuedAssetContractId, setIssuedAssetContractId] = useState<string | null>(null)
+  const [lastExport, setLastExport] = useState<RgbContractsExportBundle | null>(null)
 
   const issueMutation = useRgbContractIssueMutation({
-    onSuccess: (resp) => {
-      setIssuedContractId(resp.contract_id);
-      setIssuedAssetContractId(resp.contract_id);
-      setLastExport(null);
+    onSuccess: resp => {
+      setIssuedContractId(resp.contract_id)
+      setIssuedAssetContractId(resp.contract_id)
+      setLastExport(null)
     },
-  });
+  })
 
   const exportMutation = useRgbContractExportBundleMutation({
-    onSuccess: (bundle) => setLastExport(bundle),
-  });
+    onSuccess: bundle => setLastExport(bundle),
+  })
 
-  const importMutation = useRgbContractImportBundleMutation();
+  const importMutation = useRgbContractImportBundleMutation()
 
-  const syncMutation = useRgbSyncMutation();
+  const syncMutation = useRgbSyncMutation()
 
-  const [invoiceContractId, setInvoiceContractId] = useState<string | null>(
-    issuedAssetContractId
-  );
-  const [invoiceAssetAmount, setInvoiceAssetAmount] = useState("1000");
-  const [invoiceDesc, setInvoiceDesc] = useState("RGB LN transfer");
-  const [invoiceExpiry, setInvoiceExpiry] = useState("600");
-  const [invoiceCarrierMsat, setInvoiceCarrierMsat] = useState("1000");
-  const [createdInvoice, setCreatedInvoice] = useState<string | null>(null);
+  const [invoiceContractId, setInvoiceContractId] = useState<string | null>(issuedAssetContractId)
+  const [invoiceAssetAmount, setInvoiceAssetAmount] = useState("1000")
+  const [invoiceDesc, setInvoiceDesc] = useState("RGB LN transfer")
+  const [invoiceExpiry, setInvoiceExpiry] = useState("600")
+  const [invoiceCarrierMsat, setInvoiceCarrierMsat] = useState("1000")
+  const [createdInvoice, setCreatedInvoice] = useState<string | null>(null)
 
   useEffect(() => {
     if (!invoiceContractId && issuedAssetContractId) {
-      setInvoiceContractId(issuedAssetContractId);
+      setInvoiceContractId(issuedAssetContractId)
     }
-  }, [invoiceContractId, issuedContractId]);
+  }, [invoiceContractId, issuedContractId])
 
   const createInvoiceMutation = useRgbLnInvoiceCreateMutation({
-    onSuccess: (resp) => setCreatedInvoice(resp.invoice),
-  });
+    onSuccess: resp => setCreatedInvoice(resp.invoice),
+  })
 
-  const [payInvoice, setPayInvoice] = useState("");
-  const payMutation = useRgbLnPayMutation();
+  const [payInvoice, setPayInvoice] = useState("")
+  const payMutation = useRgbLnPayMutation()
 
-  const [balanceContractId, setBalanceContractId] = useState<string | null>(
-    null
-  );
-  const [balances, setBalances] = useState<
-    Record<string, RgbContractBalanceResponse>
-  >({});
+  const [balanceContractId, setBalanceContractId] = useState<string | null>(null)
+  const [balances, setBalances] = useState<Record<string, RgbContractBalanceResponse>>({})
   useEffect(() => {
     if (!balanceContractId && issuedContractId) {
-      setBalanceContractId(issuedContractId);
+      setBalanceContractId(issuedContractId)
     }
-  }, [balanceContractId, issuedContractId]);
+  }, [balanceContractId, issuedContractId])
 
   const balanceMutation = useRgbContractBalanceMutation({
     onSuccess: (resp, vars) => {
-      setBalances((prev) => ({ ...prev, [vars.nodeId]: resp }));
+      setBalances(prev => ({ ...prev, [vars.nodeId]: resp }))
     },
-  });
+  })
 
   const issueAsset = () => {
-    if (!issuerNodeId) return;
+    if (!issuerNodeId) return
     const req = {
       issuer_name: issuerName.trim(),
       contract_name: contractName.trim(),
-      ticker: ticker.trim() ? ticker.trim() : '',
+      ticker: ticker.trim() ? ticker.trim() : "",
       precision: precision.trim() ? Number(precision.trim()) : 0,
       issued_supply: issuedSupply.trim(),
-      utxo: '',
-    };
-    issueMutation.mutate({ nodeId: issuerNodeId, request: req });
-  };
+      utxo: "",
+    }
+    issueMutation.mutate({ nodeId: issuerNodeId, request: req })
+  }
 
   const exportContract = () => {
-    if (!issuerNodeId || !issuedContractId) return;
+    if (!issuerNodeId || !issuedContractId) return
     exportMutation.mutate({
       nodeId: issuerNodeId,
       contractId: issuedContractId,
       format: "raw",
-    });
-  };
+    })
+  }
 
   const importContract = () => {
-    if (!receiverNodeId || !lastExport) return;
+    if (!receiverNodeId || !lastExport) return
     importMutation.mutate({
       nodeId: receiverNodeId,
       contractId: lastExport.contract_id,
       archiveBase64: lastExport.archive_base64,
       format: lastExport.format as "raw" | "gzip" | "zip",
-    });
-  };
+    })
+  }
 
   const createInvoice = () => {
-    if (!receiverNodeId || !invoiceContractId) return;
+    if (!receiverNodeId || !invoiceContractId) return
     const req = {
       contract_id: invoiceContractId.trim(),
       asset_amount: invoiceAssetAmount.trim(),
       description: invoiceDesc.trim(),
       expiry_secs: Number(invoiceExpiry.trim() || "600"),
       btc_carrier_amount_msat: invoiceCarrierMsat.trim(),
-    };
-    createInvoiceMutation.mutate({ nodeId: receiverNodeId, request: req });
-  };
+    }
+    createInvoiceMutation.mutate({ nodeId: receiverNodeId, request: req })
+  }
 
   const payInvoiceSubmit = () => {
-    if (!payerNodeId) return;
+    if (!payerNodeId) return
     const req = {
       invoice: payInvoice.trim(),
       contract_id: undefined,
-      asset_amount: '',
-    };
-    payMutation.mutate({ nodeId: payerNodeId, request: req });
-  };
+      asset_amount: "",
+    }
+    payMutation.mutate({ nodeId: payerNodeId, request: req })
+  }
 
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="text-sm">
-          RGB Lightning (BOLT-11) — RGB20
-        </CardTitle>
-        <CardDescription>
-          Issue → export/import → invoice → pay → balance check.
-        </CardDescription>
+        <CardTitle className="text-sm">RGB Lightning (BOLT-11) — RGB20</CardTitle>
+        <CardDescription>Issue → export/import → invoice → pay → balance check.</CardDescription>
       </CardHeader>
       <CardContent className="space-y-4 pt-0">
         <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-          <NodePicker
-            label="Issuer node"
-            contexts={contexts}
-            value={issuerNodeId}
-            onChange={setIssuerNodeId}
-          />
-          <NodePicker
-            label="Receiver node"
-            contexts={contexts}
-            value={receiverNodeId}
-            onChange={setReceiverNodeId}
-          />
+          <NodePicker label="Issuer node" contexts={contexts} value={issuerNodeId} onChange={setIssuerNodeId} />
+          <NodePicker label="Receiver node" contexts={contexts} value={receiverNodeId} onChange={setReceiverNodeId} />
         </div>
 
         <div className="grid grid-cols-1 gap-3 rounded-md border ui-border p-3 md:grid-cols-2">
           <div className="grid gap-2">
             <Label>Issuer name</Label>
-            <Input
-              value={issuerName}
-              onChange={(e) => setIssuerName(e.currentTarget.value)}
-            />
+            <Input value={issuerName} onChange={e => setIssuerName(e.currentTarget.value)} />
           </div>
           <div className="grid gap-2">
             <Label>Contract name</Label>
-            <Input
-              value={contractName}
-              onChange={(e) => setContractName(e.currentTarget.value)}
-            />
+            <Input value={contractName} onChange={e => setContractName(e.currentTarget.value)} />
           </div>
           <div className="grid gap-2">
             <Label>Ticker</Label>
-            <Input
-              value={ticker}
-              onChange={(e) => setTicker(e.currentTarget.value)}
-              placeholder="RGB20"
-            />
+            <Input value={ticker} onChange={e => setTicker(e.currentTarget.value)} placeholder="RGB20" />
           </div>
           <div className="grid gap-2">
             <Label>Precision</Label>
-            <Input
-              value={precision}
-              onChange={(e) => setPrecision(e.currentTarget.value)}
-              inputMode="numeric"
-            />
+            <Input value={precision} onChange={e => setPrecision(e.currentTarget.value)} inputMode="numeric" />
           </div>
           <div className="grid gap-2">
             <Label>Issued supply</Label>
-            <Input
-              value={issuedSupply}
-              onChange={(e) => setIssuedSupply(e.currentTarget.value)}
-              inputMode="numeric"
-            />
+            <Input value={issuedSupply} onChange={e => setIssuedSupply(e.currentTarget.value)} inputMode="numeric" />
           </div>
           <div className="flex items-end">
-            <Button
-              type="button"
-              onClick={issueAsset}
-              disabled={issueMutation.isPending || !issuerNodeId}
-              loading={issueMutation.isPending}
-            >
+            <Button type="button" onClick={issueAsset} disabled={issueMutation.isPending || !issuerNodeId} loading={issueMutation.isPending}>
               Issue asset
             </Button>
           </div>
@@ -362,10 +268,7 @@ export function RgbLnPanel({
           </div>
         ) : null}
         {issuedContractId ? (
-          <div
-            className="flex flex-wrap items-center gap-2 text-xs"
-            data-testid="contract-info"
-          >
+          <div className="flex flex-wrap items-center gap-2 text-xs" data-testid="contract-info">
             <Badge variant="secondary">contract_id</Badge>
             <span className="font-mono ui-muted" data-testid="contract-id">
               {issuedContractId}
@@ -378,109 +281,70 @@ export function RgbLnPanel({
             variant="outline"
             type="button"
             onClick={() => issuerNodeId && syncMutation.mutate(issuerNodeId)}
-            disabled={syncMutation.isPending || !issuerNodeId}
-          >
+            disabled={syncMutation.isPending || !issuerNodeId}>
             RGB sync issuer
           </Button>
           <Button
             variant="outline"
             type="button"
-            onClick={() =>
-              receiverNodeId && syncMutation.mutate(receiverNodeId)
-            }
-            disabled={syncMutation.isPending || !receiverNodeId}
-          >
+            onClick={() => receiverNodeId && syncMutation.mutate(receiverNodeId)}
+            disabled={syncMutation.isPending || !receiverNodeId}>
             RGB sync receiver
           </Button>
           <Button
             type="button"
             onClick={exportContract}
-            disabled={
-              exportMutation.isPending || !issuerNodeId || !issuedContractId
-            }
-            loading={exportMutation.isPending}
-          >
+            disabled={exportMutation.isPending || !issuerNodeId || !issuedContractId}
+            loading={exportMutation.isPending}>
             Export contract
           </Button>
           <Button
             variant="outline"
             type="button"
             onClick={importContract}
-            disabled={
-              importMutation.isPending || !receiverNodeId || !lastExport
-            }
-            loading={importMutation.isPending}
-          >
+            disabled={importMutation.isPending || !receiverNodeId || !lastExport}
+            loading={importMutation.isPending}>
             Import to receiver
           </Button>
         </div>
 
-        {exportMutation.isError ? (
-          <div className="text-sm ui-danger">
-            {errorToText(exportMutation.error)}
-          </div>
-        ) : null}
-        {importMutation.isError ? (
-          <div className="text-sm ui-danger">
-            {errorToText(importMutation.error)}
-          </div>
-        ) : null}
+        {exportMutation.isError ? <div className="text-sm ui-danger">{errorToText(exportMutation.error)}</div> : null}
+        {importMutation.isError ? <div className="text-sm ui-danger">{errorToText(importMutation.error)}</div> : null}
 
         <Separator />
 
         <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-          <NodePicker
-            label="Invoice receiver"
-            contexts={contexts}
-            value={receiverNodeId}
-            onChange={setReceiverNodeId}
-          />
-          <NodePicker
-            label="Invoice payer"
-            contexts={contexts}
-            value={payerNodeId}
-            onChange={setPayerNodeId}
-          />
+          <NodePicker label="Invoice receiver" contexts={contexts} value={receiverNodeId} onChange={setReceiverNodeId} />
+          <NodePicker label="Invoice payer" contexts={contexts} value={payerNodeId} onChange={setPayerNodeId} />
         </div>
 
         <div className="grid grid-cols-1 gap-3 rounded-md border ui-border p-3 md:grid-cols-2">
           <div className="grid gap-2">
             <Label>contract_id</Label>
-            <Input
-              value={invoiceContractId ?? ""}
-              onChange={(e) => setInvoiceContractId(e.currentTarget.value)}
-              data-testid="rgb-ln-invoice-asset-id"
-            />
+            <Input value={invoiceContractId ?? ""} onChange={e => setInvoiceContractId(e.currentTarget.value)} data-testid="rgb-ln-invoice-asset-id" />
           </div>
           <div className="grid gap-2">
             <Label>asset amount</Label>
             <Input
               value={invoiceAssetAmount}
-              onChange={(e) => setInvoiceAssetAmount(e.currentTarget.value)}
+              onChange={e => setInvoiceAssetAmount(e.currentTarget.value)}
               inputMode="numeric"
               data-testid="rgb-ln-invoice-asset-amount"
             />
           </div>
           <div className="grid gap-2">
             <Label>description</Label>
-            <Input
-              value={invoiceDesc}
-              onChange={(e) => setInvoiceDesc(e.currentTarget.value)}
-            />
+            <Input value={invoiceDesc} onChange={e => setInvoiceDesc(e.currentTarget.value)} />
           </div>
           <div className="grid gap-2">
             <Label>expiry (secs)</Label>
-            <Input
-              value={invoiceExpiry}
-              onChange={(e) => setInvoiceExpiry(e.currentTarget.value)}
-              inputMode="numeric"
-            />
+            <Input value={invoiceExpiry} onChange={e => setInvoiceExpiry(e.currentTarget.value)} inputMode="numeric" />
           </div>
           <div className="grid gap-2">
             <Label>carrier amount (msat)</Label>
             <Input
               value={invoiceCarrierMsat}
-              onChange={(e) => setInvoiceCarrierMsat(e.currentTarget.value)}
+              onChange={e => setInvoiceCarrierMsat(e.currentTarget.value)}
               inputMode="numeric"
               data-testid="rgb-ln-invoice-carrier-msat"
             />
@@ -490,30 +354,18 @@ export function RgbLnPanel({
               type="button"
               onClick={createInvoice}
               disabled={createInvoiceMutation.isPending || !receiverNodeId}
-              loading={createInvoiceMutation.isPending}
-            >
+              loading={createInvoiceMutation.isPending}>
               Create RGB invoice
             </Button>
           </div>
         </div>
 
-        {createInvoiceMutation.isError ? (
-          <div className="text-sm ui-danger">
-            {errorToText(createInvoiceMutation.error)}
-          </div>
-        ) : null}
+        {createInvoiceMutation.isError ? <div className="text-sm ui-danger">{errorToText(createInvoiceMutation.error)}</div> : null}
         {createdInvoice ? (
           <div className="grid gap-2">
             <Label>Invoice</Label>
             <Input value={createdInvoice} readOnly className="font-mono" />
-            <Button
-              variant="outline"
-              size="sm"
-              type="button"
-              onClick={async () =>
-                navigator.clipboard.writeText(createdInvoice)
-              }
-            >
+            <Button variant="outline" size="sm" type="button" onClick={async () => navigator.clipboard.writeText(createdInvoice)}>
               Copy invoice
             </Button>
           </div>
@@ -521,20 +373,13 @@ export function RgbLnPanel({
 
         <div className="grid gap-2">
           <Label>Pay invoice</Label>
-          <Input
-            value={payInvoice}
-            onChange={(e) => setPayInvoice(e.currentTarget.value)}
-            placeholder="rgb invoice"
-          />
+          <Input value={payInvoice} onChange={e => setPayInvoice(e.currentTarget.value)} placeholder="rgb invoice" />
           <div className="flex items-center gap-2">
             <Button
               type="button"
               onClick={payInvoiceSubmit}
-              disabled={
-                payMutation.isPending || !payerNodeId || !payInvoice.trim()
-              }
-              loading={payMutation.isPending}
-            >
+              disabled={payMutation.isPending || !payerNodeId || !payInvoice.trim()}
+              loading={payMutation.isPending}>
               Pay RGB invoice
             </Button>
             {payMutation.isSuccess ? (
@@ -555,11 +400,7 @@ export function RgbLnPanel({
         <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
           <div className="grid gap-2">
             <Label>Balance contract_id</Label>
-            <Input
-              value={balanceContractId ?? ""}
-              onChange={(e) => setBalanceContractId(e.currentTarget.value)}
-              data-testid="rgb-ln-balance-contract-id"
-            />
+            <Input value={balanceContractId ?? ""} onChange={e => setBalanceContractId(e.currentTarget.value)} data-testid="rgb-ln-balance-contract-id" />
           </div>
           <div className="flex items-end gap-2">
             <Button
@@ -573,10 +414,7 @@ export function RgbLnPanel({
                   contractId: balanceContractId,
                 })
               }
-              disabled={
-                balanceMutation.isPending || !issuerNodeId || !balanceContractId
-              }
-            >
+              disabled={balanceMutation.isPending || !issuerNodeId || !balanceContractId}>
               Check issuer balance
             </Button>
             <Button
@@ -590,12 +428,7 @@ export function RgbLnPanel({
                   contractId: balanceContractId,
                 })
               }
-              disabled={
-                balanceMutation.isPending ||
-                !receiverNodeId ||
-                !balanceContractId
-              }
-            >
+              disabled={balanceMutation.isPending || !receiverNodeId || !balanceContractId}>
               Check receiver balance
             </Button>
           </div>
@@ -604,20 +437,14 @@ export function RgbLnPanel({
         {balanceContractId ? (
           <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
             {issuerNodeId && balances[issuerNodeId] ? (
-              <pre className="rounded-md border ui-border ui-muted-30 p-2 text-xs">
-                issuer:{" "}
-                {JSON.stringify(balances[issuerNodeId].balance, null, 2)}
-              </pre>
+              <pre className="rounded-md border ui-border ui-muted-30 p-2 text-xs">issuer: {JSON.stringify(balances[issuerNodeId].balance, null, 2)}</pre>
             ) : null}
             {receiverNodeId && balances[receiverNodeId] ? (
-              <pre className="rounded-md border ui-border ui-muted-30 p-2 text-xs">
-                receiver:{" "}
-                {JSON.stringify(balances[receiverNodeId].balance, null, 2)}
-              </pre>
+              <pre className="rounded-md border ui-border ui-muted-30 p-2 text-xs">receiver: {JSON.stringify(balances[receiverNodeId].balance, null, 2)}</pre>
             ) : null}
           </div>
         ) : null}
       </CardContent>
     </Card>
-  );
+  )
 }

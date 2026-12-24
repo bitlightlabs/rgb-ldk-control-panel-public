@@ -1,6 +1,6 @@
-import IconLinkOut from "@/app/icons/link-out";
-import { openUrl } from "@tauri-apps/plugin-opener";
-import JsonData from '@/../package.json'
+import IconLinkOut from "@/app/icons/link-out"
+import { openUrl } from "@tauri-apps/plugin-opener"
+import JsonData from "@/../package.json"
 
 export default function AboutPage() {
   const gotoWeb = () => {
@@ -22,8 +22,12 @@ export default function AboutPage() {
 
         <label className="font-medium leading-5">Website</label>
         <div className="flex gap-1 items-center mt-2 text-secondary-foreground hover:text-primary hover:[&_span]:inline" onClick={gotoWeb}>
-          <div className="cursor-pointer" onClick={gotoWeb}>https://bitlightlabs.com/lightning</div>
-          <span className="hidden"><IconLinkOut /></span>
+          <div className="cursor-pointer" onClick={gotoWeb}>
+            https://bitlightlabs.com/lightning
+          </div>
+          <span className="hidden">
+            <IconLinkOut />
+          </span>
         </div>
       </div>
     </div>

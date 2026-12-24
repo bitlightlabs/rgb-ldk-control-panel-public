@@ -1,11 +1,7 @@
-import {
-  useMutation,
-  type UseMutationOptions,
-  useQueryClient,
-} from "@tanstack/react-query";
-import { nodeRgbIssuersImport } from "@/lib/commands";
-import { queryKeys } from "@/app/queries/queryKeys";
-import { RgbContractsImportResponse } from "@/lib/sdk/generated-types";
+import { useMutation, type UseMutationOptions, useQueryClient } from "@tanstack/react-query"
+import { nodeRgbIssuersImport } from "@/lib/commands"
+import { queryKeys } from "@/app/queries/queryKeys"
+import { RgbContractsImportResponse } from "@/lib/sdk/generated-types"
 
 /**
  * Import an issuer archive. The caller is expected to read the file into a
@@ -18,26 +14,25 @@ export function useRgbIssuersImportMutation(
       RgbContractsImportResponse,
       Error,
       {
-        nodeId: string;
-        name: string;
-        fileData: Uint8Array;
-        format?: "raw" | "gzip" | "zip";
+        nodeId: string
+        name: string
+        fileData: Uint8Array
+        format?: "raw" | "gzip" | "zip"
       }
     >,
     "mutationFn"
   >,
 ) {
-  const queryClient = useQueryClient();
-  const { onSuccess, ...rest } = options ?? {};
+  const queryClient = useQueryClient()
+  const { onSuccess, ...rest } = options ?? {}
   return useMutation({
-    mutationFn: ({ nodeId, name, fileData, format }) =>
-      nodeRgbIssuersImport(nodeId, name, fileData, format),
+    mutationFn: ({ nodeId, name, fileData, format }) => nodeRgbIssuersImport(nodeId, name, fileData, format),
     onSuccess: (...args) => {
-      const { nodeId } = args[1];
-      queryClient.invalidateQueries({ queryKey: queryKeys.rgbIssuers(nodeId) });
-      queryClient.invalidateQueries({ queryKey: queryKeys.rgbContracts(nodeId) });
-      onSuccess?.(...args);
+      const { nodeId } = args[1]
+      queryClient.invalidateQueries({ queryKey: queryKeys.rgbIssuers(nodeId) })
+      queryClient.invalidateQueries({ queryKey: queryKeys.rgbContracts(nodeId) })
+      onSuccess?.(...args)
     },
     ...rest,
-  });
+  })
 }

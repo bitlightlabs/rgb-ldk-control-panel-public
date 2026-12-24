@@ -1,4 +1,4 @@
-import { getCurrentWindow } from '@tauri-apps/api/window'
+import { getCurrentWindow } from "@tauri-apps/api/window"
 
 export default function WindowAction() {
   const exit = () => {
@@ -26,12 +26,6 @@ export default function WindowAction() {
   )
 }
 
-function ActionButton(props: {color: string, onClick: () => void }) {
-  return (
-    <button
-      className="w-3 h-3 rounded-full cursor-pointer"
-      style={{backgroundColor: props.color}}
-      onClick={props.onClick}
-    ></button>
-  )
+function ActionButton(props: { color: string; onClick: () => void }) {
+  return <button className="w-3 h-3 rounded-full cursor-pointer" style={{ backgroundColor: props.color }} onClick={props.onClick}></button>
 }

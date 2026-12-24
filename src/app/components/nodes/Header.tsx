@@ -1,6 +1,6 @@
-import type { NodeContext } from "@/lib/domain";
-import { Button } from "@/components/ui/button";
-import IconPlus from "@/app/icons/IconPlus";
+import type { NodeContext } from "@/lib/domain"
+import { Button } from "@/components/ui/button"
+import IconPlus from "@/app/icons/IconPlus"
 
 interface IProps {
   contexts: NodeContext[]
@@ -11,12 +11,8 @@ export default function Header(props: IProps) {
     <div className="h-9 flex justify-between items-center ">
       <h4 className="text-[22px] font-bold">Node</h4>
       <div>
-        <Button
-          variant="white"
-          className="w-[150px] rounded-full"
-          onClick={props.onCreateNode}
-        >
-          <IconPlus style={{width: '20px', height: '20px'}} />
+        <Button variant="white" className="w-[150px] rounded-full" onClick={props.onCreateNode}>
+          <IconPlus style={{ width: "20px", height: "20px" }} />
           <span>Create Node</span>
         </Button>
       </div>

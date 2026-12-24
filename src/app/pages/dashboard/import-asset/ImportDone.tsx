@@ -1,6 +1,6 @@
-import IconSuccess from "@/app/icons/success";
-import { Button } from "@/components/ui/button";
-import { useNavigate } from "react-router-dom";
+import IconSuccess from "@/app/icons/success"
+import { Button } from "@/components/ui/button"
+import { useNavigate } from "react-router-dom"
 
 interface IProps {
   amount: string
@@ -10,7 +10,7 @@ export default function ImportDone(props: IProps) {
   const nav = useNavigate()
 
   const goback = () => {
-    nav("/dashboard", { replace: true });
+    nav("/dashboard", { replace: true })
   }
 
   return (
@@ -25,13 +25,10 @@ export default function ImportDone(props: IProps) {
         <span className="text-[22px] font-bold pl-2">{props.assetName}</span>
       </div>
       <div className="mt-10">
-          <Button
-            size="lg"
-            variant="white"
-            className="w-full rounded-full"
-            onClick={goback}
-          >Back To Wallet</Button>
-        </div>
+        <Button size="lg" variant="white" className="w-full rounded-full" onClick={goback}>
+          Back To Wallet
+        </Button>
+      </div>
     </div>
   )
 }

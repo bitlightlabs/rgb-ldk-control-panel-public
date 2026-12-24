@@ -3,7 +3,7 @@ import { useNodeSwapInfoQuery } from "@/app/queries/swap"
 import { useContextStore } from "@/app/stores/contextStore"
 import { toast } from "sonner"
 import { errorToText } from "@/lib/errorToText"
-import { Store } from '@tauri-apps/plugin-store'
+import { Store } from "@tauri-apps/plugin-store"
 import { LOCAL_SWAP_STRING } from "@/app/config/constant"
 import { useEffect } from "react"
 import { useState } from "react"
@@ -15,19 +15,13 @@ import { Button } from "@/components/ui/button"
 import { parseSwapInfo } from "@/lib/swap"
 import type { RgbContractDto } from "@/lib/sdk/generated-types"
 
-
-export default function SwapDetailDialog(props: {
-  contract?: RgbContractDto | null,
-  executionId: string,
-  onClose: () => void
-  onRefresh: () => void
-}) {
-  const [swapString, setSwapString] = useState<string>('')
+export default function SwapDetailDialog(props: { contract?: RgbContractDto | null; executionId: string; onClose: () => void; onRefresh: () => void }) {
+  const [swapString, setSwapString] = useState<string>("")
   const { currentContext } = useContextStore()
-  const nodeid = currentContext?.node_id ?? ''
+  const nodeid = currentContext?.node_id ?? ""
 
   const query = useNodeSwapInfoQuery(nodeid, props.executionId, {
-    enabled: !!nodeid && !!props.executionId
+    enabled: !!nodeid && !!props.executionId,
   })
 
   const executeMutation = useNodeSwapExecuteMutation()
@@ -36,23 +30,23 @@ export default function SwapDetailDialog(props: {
     try {
       // Check if expiry time has passed
       const data = query.data
-      const createdTime = Number(data?.created_at_unix_secs || '0') * 1000;
-      const expiryTime = createdTime + (Number(data?.expiry_secs || '0') * 1000);
+      const createdTime = Number(data?.created_at_unix_secs || "0") * 1000
+      const expiryTime = createdTime + Number(data?.expiry_secs || "0") * 1000
       if (Date.now() > expiryTime) {
-        throw new Error('Swap has expired.');
+        throw new Error("Swap has expired.")
       }
 
       await executeMutation.mutateAsync({
         nodeId: nodeid,
         request: {
-          execution_id: props.executionId
-        }
+          execution_id: props.executionId,
+        },
       })
 
-      toast.success('Swap transaction executed successfully.')
+      toast.success("Swap transaction executed successfully.")
       props.onClose()
       props.onRefresh()
-    } catch(e) {
+    } catch (e) {
       toast.error(errorToText(e))
     }
   }
@@ -61,10 +55,10 @@ export default function SwapDetailDialog(props: {
     try {
       const store = await Store.load(LOCAL_SWAP_STRING)
       const str = await store.get<string>(props.executionId)
-      if(str) {
+      if (str) {
         setSwapString(str)
       }
-    } catch(e) {}
+    } catch (e) {}
   }
 
   useEffect(() => {
@@ -72,17 +66,14 @@ export default function SwapDetailDialog(props: {
   }, [])
 
   const data = query.data
-  const isMaker = data?.role === 'Maker'
+  const isMaker = data?.role === "Maker"
   const detail = parseSwapInfo(data, props.contract)
 
   return (
-    <Dialog
-      open
-      onOpenChange={props.onClose}
-    >
+    <Dialog open onOpenChange={props.onClose}>
       <DialogContent className="w-[560px]">
-        <DialogHeader >
-          <DialogTitle>{isMaker ? 'Send' : 'Receive'} Details</DialogTitle>
+        <DialogHeader>
+          <DialogTitle>{isMaker ? "Send" : "Receive"} Details</DialogTitle>
         </DialogHeader>
         <div className="relative flex justify-between items-center">
           <div>
@@ -93,10 +84,7 @@ export default function SwapDetailDialog(props: {
             </div>
           </div>
           <div>
-            <AssetAvatar
-              className="w-10 h-10"
-              name={detail.fromAssetName ?? ''}
-            />
+            <AssetAvatar className="w-10 h-10" name={detail.fromAssetName ?? ""} />
           </div>
         </div>
         <div className="relative flex justify-between items-center">
@@ -108,10 +96,7 @@ export default function SwapDetailDialog(props: {
             </div>
           </div>
           <div>
-            <AssetAvatar
-              className="w-10 h-10"
-              name={detail.toAssetName ?? ''}
-            />
+            <AssetAvatar className="w-10 h-10" name={detail.toAssetName ?? ""} />
           </div>
         </div>
 
@@ -132,58 +117,25 @@ export default function SwapDetailDialog(props: {
               </div>
             }
           />
-          <Row
-            label="Created Time"
-            value={
-              <div>
-                {new Date(Number(data?.created_at_unix_secs || '0') * 1000).toLocaleString()}
-              </div>
-            }
-          />
+          <Row label="Created Time" value={<div>{new Date(Number(data?.created_at_unix_secs || "0") * 1000).toLocaleString()}</div>} />
           <Row
             label="Expiry Time"
-            value={
-              <div>
-                {new Date(
-                  Number(data?.created_at_unix_secs || '0') * 1000
-                  + (Number(data?.expiry_secs || '0') * 1000)
-                ).toLocaleString()}
-              </div>
-            }
+            value={<div>{new Date(Number(data?.created_at_unix_secs || "0") * 1000 + Number(data?.expiry_secs || "0") * 1000).toLocaleString()}</div>}
           />
           <Row
             label="Status"
-            value={
-              <div
-                className={
-                  data?.status === 'Failed'
-                    ? 'text-error'
-                    : (data?.status === 'Settled' ? 'text-success' : '')
-                }
-              >
-                {data?.status ?? ''}
-              </div>
-            }
+            value={<div className={data?.status === "Failed" ? "text-error" : data?.status === "Settled" ? "text-success" : ""}>{data?.status ?? ""}</div>}
           />
         </div>
         <DialogFooter>
-          <Button
-            variant="destructive"
-            size="lg"
-            className="rounded-full flex-1"
-            onClick={props.onClose}
-          >Close</Button>
-          {
-            isMaker && data?.status === 'Accepted' ? (
-              <Button
-                variant="white"
-                size="lg"
-                className="rounded-full flex-1"
-                loading={executeMutation.isPending}
-                onClick={executeSwap}
-              >Execute</Button>
-            ) : null
-          }
+          <Button variant="destructive" size="lg" className="rounded-full flex-1" onClick={props.onClose}>
+            Close
+          </Button>
+          {isMaker && data?.status === "Accepted" ? (
+            <Button variant="white" size="lg" className="rounded-full flex-1" loading={executeMutation.isPending} onClick={executeSwap}>
+              Execute
+            </Button>
+          ) : null}
         </DialogFooter>
       </DialogContent>
     </Dialog>

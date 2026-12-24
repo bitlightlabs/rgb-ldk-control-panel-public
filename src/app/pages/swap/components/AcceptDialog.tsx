@@ -10,49 +10,45 @@ import type { RgbContractDto, SwapInfoDto } from "@/lib/sdk/generated-types"
 import { parseSwapInfo } from "@/lib/swap"
 import { toast } from "sonner"
 
-export default 
-function AcceptDialog(props: {
-  swapString: string,
-  contract: RgbContractDto | null,
-  data: SwapInfoDto | null,
+export default function AcceptDialog(props: {
+  swapString: string
+  contract: RgbContractDto | null
+  data: SwapInfoDto | null
   onClose: () => void
   onSuccess: () => void
 }) {
   const { swapString, data } = props
   const { currentContext } = useContextStore()
-  const nodeId = currentContext?.node_id ?? ''
+  const nodeId = currentContext?.node_id ?? ""
 
-  const nodeswapAccept = useNodeSwapAcceptMutation();
+  const nodeswapAccept = useNodeSwapAcceptMutation()
 
   const acceptSwap = async () => {
     try {
       // Check if expiry time has passed
-      const createdTime = Number(data?.created_at_unix_secs || '0') * 1000;
-      const expiryTime = createdTime + (Number(data?.expiry_secs || '0') * 1000);
+      const createdTime = Number(data?.created_at_unix_secs || "0") * 1000
+      const expiryTime = createdTime + Number(data?.expiry_secs || "0") * 1000
       if (Date.now() > expiryTime) {
-        throw new Error('Swap has expired.');
+        throw new Error("Swap has expired.")
       }
 
-      await nodeswapAccept.mutateAsync({ nodeId, swapString });
-      toast.success('Swap transaction accepted successfully.')
+      await nodeswapAccept.mutateAsync({ nodeId, swapString })
+      toast.success("Swap transaction accepted successfully.")
       props.onClose()
       props.onSuccess()
-    } catch(e) {
+    } catch (e) {
       toast.error(errorToText(e))
     }
   }
 
-  const isMaker = data?.role === 'Maker'
+  const isMaker = data?.role === "Maker"
   const swapDetail = parseSwapInfo(data, props.contract)
 
   return (
-    <Dialog
-      open
-      onOpenChange={props.onClose}
-    >
+    <Dialog open onOpenChange={props.onClose}>
       <DialogContent className="w-[560px]">
         <DialogHeader>
-          <DialogTitle>{isMaker ? 'Send' : 'Receive'} Details</DialogTitle>
+          <DialogTitle>{isMaker ? "Send" : "Receive"} Details</DialogTitle>
         </DialogHeader>
         <div className="relative flex justify-between items-center">
           <div>
@@ -63,10 +59,7 @@ function AcceptDialog(props: {
             </div>
           </div>
           <div>
-            <AssetAvatar
-              className="w-10 h-10"
-              name={swapDetail.fromAssetName ?? ''}
-            />
+            <AssetAvatar className="w-10 h-10" name={swapDetail.fromAssetName ?? ""} />
           </div>
         </div>
         <div className="relative flex justify-between items-center">
@@ -78,10 +71,7 @@ function AcceptDialog(props: {
             </div>
           </div>
           <div>
-            <AssetAvatar
-              className="w-10 h-10"
-              name={swapDetail.toAssetName ?? ''}
-            />
+            <AssetAvatar className="w-10 h-10" name={swapDetail.toAssetName ?? ""} />
           </div>
         </div>
 
@@ -90,54 +80,22 @@ function AcceptDialog(props: {
             label="Execution ID"
             value={
               <div>
-                <CopyTextInline buttonClassName="text-secondary-foreground" text={props.data?.execution_id ?? ''} />
+                <CopyTextInline buttonClassName="text-secondary-foreground" text={props.data?.execution_id ?? ""} />
               </div>
             }
           />
-          <Row
-            label="BTC carrier"
-            value={
-              <div>
-                {BigInt(props.data?.btc_carrier_amount_msat || 0) / BigInt(1000)} sats
-              </div>
-            }
-          />
-          <Row
-            label="Created Time"
-            value={
-              <div>
-                {new Date(Number(data?.created_at_unix_secs || '0') * 1000).toLocaleString()}
-              </div>
-            }
-          />
+          <Row label="BTC carrier" value={<div>{BigInt(props.data?.btc_carrier_amount_msat || 0) / BigInt(1000)} sats</div>} />
+          <Row label="Created Time" value={<div>{new Date(Number(data?.created_at_unix_secs || "0") * 1000).toLocaleString()}</div>} />
           <Row
             label="Expiry Time"
-            value={
-              <div>
-                {new Date(
-                  Number(data?.created_at_unix_secs || '0') * 1000
-                  + (Number(data?.expiry_secs || '0') * 1000)
-                ).toLocaleString()}
-              </div>
-            }
+            value={<div>{new Date(Number(data?.created_at_unix_secs || "0") * 1000 + Number(data?.expiry_secs || "0") * 1000).toLocaleString()}</div>}
           />
-          <Row
-            label="Status"
-            value={
-              <div>
-                {data?.status ?? ''}
-              </div>
-            }
-          />
+          <Row label="Status" value={<div>{data?.status ?? ""}</div>} />
         </div>
         <DialogFooter>
-          <Button
-            variant="white"
-            size="lg"
-            className="rounded-full flex-1"
-            loading={nodeswapAccept.isPending}
-            onClick={acceptSwap}
-          >Accept</Button>
+          <Button variant="white" size="lg" className="rounded-full flex-1" loading={nodeswapAccept.isPending} onClick={acceptSwap}>
+            Accept
+          </Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

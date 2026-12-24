@@ -1,5 +1,5 @@
-import type { QueryClient } from "@tanstack/react-query";
-import { queryKeys } from "./queryKeys";
+import type { QueryClient } from "@tanstack/react-query"
+import { queryKeys } from "./queryKeys"
 
 const NODE_QUERY_PREFIXES = [
   "node_status",
@@ -28,35 +28,26 @@ const NODE_QUERY_PREFIXES = [
   "bolt12_refund_decode",
   "rgb_ln_invoice_decode",
   "rgb_onchain_invoice_decode",
-] as const;
+] as const
 
-export function removeMnemonicCache(
-  queryClient: QueryClient,
-  nodeId: string | null | undefined,
-) {
-  if (!nodeId) return;
-  queryClient.removeQueries({ queryKey: queryKeys.mnemonic(nodeId) });
+export function removeMnemonicCache(queryClient: QueryClient, nodeId: string | null | undefined) {
+  if (!nodeId) return
+  queryClient.removeQueries({ queryKey: queryKeys.mnemonic(nodeId) })
 }
 
-export function removeNodeScopedCache(
-  queryClient: QueryClient,
-  nodeId: string | null | undefined,
-) {
-  if (!nodeId) return;
+export function removeNodeScopedCache(queryClient: QueryClient, nodeId: string | null | undefined) {
+  if (!nodeId) return
 
   for (const prefix of NODE_QUERY_PREFIXES) {
-    queryClient.removeQueries({ queryKey: [prefix, nodeId] });
+    queryClient.removeQueries({ queryKey: [prefix, nodeId] })
   }
 }
 
-export function clearSessionCache(
-  queryClient: QueryClient,
-  nodeId: string | null | undefined,
-) {
+export function clearSessionCache(queryClient: QueryClient, nodeId: string | null | undefined) {
   if (nodeId) {
-    removeNodeScopedCache(queryClient, nodeId);
-    return;
+    removeNodeScopedCache(queryClient, nodeId)
+    return
   }
 
-  queryClient.removeQueries();
+  queryClient.removeQueries()
 }

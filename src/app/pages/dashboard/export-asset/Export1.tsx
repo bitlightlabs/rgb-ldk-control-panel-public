@@ -1,8 +1,8 @@
-import ImportStep from "@/app/components/ImportStep";
-import { Button } from "@/components/ui/button";
-import { Field, FieldLabel } from "@/components/ui/field";
-import { Textarea } from "@/components/ui/textarea";
-import { readText } from '@tauri-apps/plugin-clipboard-manager'
+import ImportStep from "@/app/components/ImportStep"
+import { Button } from "@/components/ui/button"
+import { Field, FieldLabel } from "@/components/ui/field"
+import { Textarea } from "@/components/ui/textarea"
+import { readText } from "@tauri-apps/plugin-clipboard-manager"
 
 interface IProps {
   invoice: string
@@ -13,35 +13,31 @@ interface IProps {
 export default function Export1(props: IProps) {
   const pasteText = async () => {
     try {
-      const text = await readText();
-      props.onChangeInvoice(text);
-    } catch(e) {
+      const text = await readText()
+      props.onChangeInvoice(text)
+    } catch (e) {
       console.log(e)
     }
   }
 
   return (
     <div>
-      <ImportStep title="Enter Recipient Invoice" current='01' total="03" />
+      <ImportStep title="Enter Recipient Invoice" current="01" total="03" />
       <div className="mt-2 text-base text-secondary-foreground leading-5">
         Open your target wallet (e.g., Bitlight Extension) and generate an RGB receiving invoice, then paste it below.
       </div>
       <Field className="mt-10">
-        <FieldLabel>
-          RGB On-chain Invoice
-        </FieldLabel>
+        <FieldLabel>RGB On-chain Invoice</FieldLabel>
 
         <Textarea
           value={props.invoice}
-          onChange={(e) => props.onChangeInvoice(e.currentTarget.value)}
+          onChange={e => props.onChangeInvoice(e.currentTarget.value)}
           placeholder="Paste the invoice here..."
           className="rounded-2xl min-h-[90px] pr-20"
           slot={
-            <Button
-              variant="destructive"
-              className="w-14 h-7 rounded-full text-sm"
-              onClick={pasteText}
-            >Paste</Button>
+            <Button variant="destructive" className="w-14 h-7 rounded-full text-sm" onClick={pasteText}>
+              Paste
+            </Button>
           }
         />
       </Field>
@@ -49,13 +45,9 @@ export default function Export1(props: IProps) {
         How to get the invoice: In your Bitlight Wallet, navigate to the asset you want to receive, click "Receive", and copy the generated invoice.
       </div>
       <div className="mt-10">
-        <Button
-          size="lg"
-          variant="white"
-          className="w-full rounded-full"
-          disabled={props.disabled}
-          onClick={props.onNext}
-        >Identify Invoice</Button>
+        <Button size="lg" variant="white" className="w-full rounded-full" disabled={props.disabled} onClick={props.onNext}>
+          Identify Invoice
+        </Button>
       </div>
     </div>
   )

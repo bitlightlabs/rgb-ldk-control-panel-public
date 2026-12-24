@@ -1,71 +1,60 @@
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
-import { useEffect, useState } from "react";
-import { formatAddress, trimChar } from "@/lib/utils";
-import CopyText from "./CopyText";
-import DownloadTransferConsignmentBtn from "./DownloadTransferConsignmentBtn";
-import { NodeContext } from "@/lib/domain";
-import {
-  useContextsQuery,
-  useNodeRgbContractsQuery,
-  useNodeRgbOnchainPaymentsQuery,
-} from "@/app/queries";
-import type { RgbOnchainPaymentDto } from "@/lib/sdk/generated-types";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
+import { useEffect, useState } from "react"
+import { formatAddress, trimChar } from "@/lib/utils"
+import CopyText from "./CopyText"
+import DownloadTransferConsignmentBtn from "./DownloadTransferConsignmentBtn"
+import { NodeContext } from "@/lib/domain"
+import { useContextsQuery, useNodeRgbContractsQuery, useNodeRgbOnchainPaymentsQuery } from "@/app/queries"
+import type { RgbOnchainPaymentDto } from "@/lib/sdk/generated-types"
 
 interface IProps {
-  activeNodeId: string | null;
+  activeNodeId: string | null
 }
 export default function RgbPaymentsList(props: IProps) {
-  const { activeNodeId } = props;
-  const [list, setList] = useState<RgbOnchainPaymentDto[]>([]);
+  const { activeNodeId } = props
+  const [list, setList] = useState<RgbOnchainPaymentDto[]>([])
 
   const rgbContractsQuery = useNodeRgbContractsQuery(activeNodeId, {
     refetchInterval: false,
-  });
+  })
 
   const contextsQuery = useContextsQuery({
     refetchInterval: false,
-  });
-  const paymentsQuery = useNodeRgbOnchainPaymentsQuery(activeNodeId);
+  })
+  const paymentsQuery = useNodeRgbOnchainPaymentsQuery(activeNodeId)
 
   useEffect(() => {
-    setList(paymentsQuery.data?.payments ?? []);
-  }, [paymentsQuery.data?.payments]);
+    setList(paymentsQuery.data?.payments ?? [])
+  }, [paymentsQuery.data?.payments])
 
   const calculateAmount = (contractId?: string, amount?: string) => {
-    if (!amount || !contractId) return "";
+    if (!amount || !contractId) return ""
 
-    const rgbs = rgbContractsQuery.data?.contracts ?? [];
-    const rgb = rgbs.find((r) => r.contract_id === contractId);
+    const rgbs = rgbContractsQuery.data?.contracts ?? []
+    const rgb = rgbs.find(r => r.contract_id === contractId)
     if (rgb) {
-      return Number(amount) / 10 ** (rgb.precision ?? 0);
+      return Number(amount) / 10 ** (rgb.precision ?? 0)
     }
-    return "";
-  };
+    return ""
+  }
 
   const findName = (contractId?: string) => {
-    if (!contractId) return "";
+    if (!contractId) return ""
 
-    const rgbs = rgbContractsQuery.data?.contracts ?? [];
-    const rgb = rgbs.find((r) => r.contract_id === contractId);
-    return rgb?.name ?? "";
-  };
+    const rgbs = rgbContractsQuery.data?.contracts ?? []
+    const rgb = rgbs.find(r => r.contract_id === contractId)
+    return rgb?.name ?? ""
+  }
 
   const makeLink = (ctx: NodeContext | undefined, path: string) => {
-    if (!ctx) return "";
-    const url = `${trimChar(ctx?.main_api_base_url ?? "", "/")}${path}`;
-    return url;
-  };
+    if (!ctx) return ""
+    const url = `${trimChar(ctx?.main_api_base_url ?? "", "/")}${path}`
+    return url
+  }
 
-  const context = contextsQuery.data || [];
-  const currentContext = context.find((c) => c.node_id === activeNodeId);
+  const context = contextsQuery.data || []
+  const currentContext = context.find(c => c.node_id === activeNodeId)
 
   return (
     <>
@@ -89,44 +78,24 @@ export default function RgbPaymentsList(props: IProps) {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {list.map((item) => (
+                {list.map(item => (
                   <TableRow key={item.id}>
                     <TableCell>
-                      {formatAddress(item.invoice ?? '', 30)}
+                      {formatAddress(item.invoice ?? "", 30)}
                       <CopyText text={item.invoice ?? ""} />
                     </TableCell>
-                    <TableCell>
-                      {calculateAmount(item.contract_id ?? '', item.amount ?? '')}
-                    </TableCell>
+                    <TableCell>{calculateAmount(item.contract_id ?? "", item.amount ?? "")}</TableCell>
 
                     <TableCell>
-                      {item.consignment_download_path
-                        ? formatAddress(
-                            makeLink(
-                              currentContext,
-                              item.consignment_download_path
-                            ),
-                            30
-                          )
-                        : ""}
+                      {item.consignment_download_path ? formatAddress(makeLink(currentContext, item.consignment_download_path), 30) : ""}
 
-                      {item.consignment_download_path ? (
-                        <CopyText
-                          text={makeLink(
-                            currentContext,
-                            item.consignment_download_path
-                          )}
-                        />
-                      ) : null}
+                      {item.consignment_download_path ? <CopyText text={makeLink(currentContext, item.consignment_download_path)} /> : null}
 
                       {item.consignment_download_path ? (
                         <DownloadTransferConsignmentBtn
-                          nodeId={activeNodeId ?? ''}
-                          name={findName(item.contract_id ?? '')}
-                          link={makeLink(
-                            currentContext,
-                            item.consignment_download_path
-                          )}
+                          nodeId={activeNodeId ?? ""}
+                          name={findName(item.contract_id ?? "")}
+                          link={makeLink(currentContext, item.consignment_download_path)}
                         />
                       ) : null}
                     </TableCell>
@@ -138,5 +107,5 @@ export default function RgbPaymentsList(props: IProps) {
         </CardContent>
       </Card>
     </>
-  );
+  )
 }

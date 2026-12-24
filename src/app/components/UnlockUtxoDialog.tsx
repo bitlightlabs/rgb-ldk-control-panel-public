@@ -1,19 +1,16 @@
-import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Field, FieldLabel } from "@/components/ui/field";
-import Fee from "./Fee";
-import { useEffect, useRef, useState } from "react";
-import CopyText from "./CopyText";
-import Row from "./Row";
-import {
-  useNodeWalletNewAddressMutation,
-  useRgbUtxoSweepMutation,
-} from "@/app/mutations";
-import { useContextStore } from "../stores/contextStore";
-import type { RgbUtxoDto } from "@/lib/sdk/generated-types";
-import { toast } from "sonner";
-import { errorToText } from "@/lib/errorToText";
-import { formatAddress } from "@/lib/utils";
+import { Button } from "@/components/ui/button"
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
+import { Field, FieldLabel } from "@/components/ui/field"
+import Fee from "./Fee"
+import { useEffect, useRef, useState } from "react"
+import CopyText from "./CopyText"
+import Row from "./Row"
+import { useNodeWalletNewAddressMutation, useRgbUtxoSweepMutation } from "@/app/mutations"
+import { useContextStore } from "../stores/contextStore"
+import type { RgbUtxoDto } from "@/lib/sdk/generated-types"
+import { toast } from "sonner"
+import { errorToText } from "@/lib/errorToText"
+import { formatAddress } from "@/lib/utils"
 // import AssetAvatar from "./AssetAvatar";
 
 interface IProps {
@@ -26,11 +23,11 @@ export default function UnlockUtxoDialog(props: IProps) {
   const [preview, setPreview] = useState(false)
   const [count, setCount] = useState(5)
   const timer = useRef<number>(0)
-  const currentContext = useContextStore((s) => s.currentContext);
-  const [feeRate, setFeeRate] = useState('0')
+  const currentContext = useContextStore(s => s.currentContext)
+  const [feeRate, setFeeRate] = useState("0")
 
-  const sweepMutation = useRgbUtxoSweepMutation();
-  const newAddressMutation = useNodeWalletNewAddressMutation();
+  const sweepMutation = useRgbUtxoSweepMutation()
+  const newAddressMutation = useNodeWalletNewAddressMutation()
 
   const unlock = async () => {
     if (!currentContext) return
@@ -44,11 +41,11 @@ export default function UnlockUtxoDialog(props: IProps) {
         nodeId: currentContext.node_id,
         request: {
           input: {
-            outpoint: props.utxo.outpoint
+            outpoint: props.utxo.outpoint,
           },
           destination_address: btcAddress.address,
-          fee_rate_sats_per_vb: Number(feeRate)
-        }
+          fee_rate_sats_per_vb: Number(feeRate),
+        },
       })
       props.onClose()
       props.onSuccess()
@@ -61,7 +58,7 @@ export default function UnlockUtxoDialog(props: IProps) {
 
   const countDown = () => {
     timer.current = setInterval(() => {
-      setCount((c) => {
+      setCount(c => {
         if (c <= 1) {
           clearInterval(timer.current)
           return 0
@@ -76,7 +73,7 @@ export default function UnlockUtxoDialog(props: IProps) {
   }, [])
 
   const renderContent = () => {
-    if(preview) {
+    if (preview) {
       return (
         <DialogContent className="w-[560px] px-5 py-5">
           <DialogHeader>
@@ -101,24 +98,10 @@ export default function UnlockUtxoDialog(props: IProps) {
           </Field>
 
           <DialogFooter>
-            <Button
-              variant="destructive"
-              type="button"
-              size="lg"
-              className="rounded-full flex-1"
-              disabled={loading}
-              onClick={props.onClose}
-            >
+            <Button variant="destructive" type="button" size="lg" className="rounded-full flex-1" disabled={loading} onClick={props.onClose}>
               Cancel
             </Button>
-            <Button
-              variant="white"
-              type="button"
-              size="lg"
-              className="rounded-full flex-1"
-              disabled={loading}
-              onClick={unlock}
-            >
+            <Button variant="white" type="button" size="lg" className="rounded-full flex-1" disabled={loading} onClick={unlock}>
               Unlock
             </Button>
           </DialogFooter>
@@ -132,14 +115,8 @@ export default function UnlockUtxoDialog(props: IProps) {
           <DialogTitle>Notice</DialogTitle>
         </DialogHeader>
         <div className="text-base">
-          <div>
-            UTXO unlocking requires a transaction fee.
-          </div>
-          <div className="mt-3">
-            After unlocking, the available BTC in the
-            original UTXO will be transferred to your BTC
-            balance.
-          </div>
+          <div>UTXO unlocking requires a transaction fee.</div>
+          <div className="mt-3">After unlocking, the available BTC in the original UTXO will be transferred to your BTC balance.</div>
           {/* <div className="mt-6 font-medium text-primary">
             You will forfeit these RGB assets:
           </div>
@@ -166,24 +143,11 @@ export default function UnlockUtxoDialog(props: IProps) {
         </div>
 
         <DialogFooter>
-          <Button
-            variant="destructive"
-            type="button"
-            size="lg"
-            className="rounded-full flex-1"
-            onClick={props.onClose}
-          >
+          <Button variant="destructive" type="button" size="lg" className="rounded-full flex-1" onClick={props.onClose}>
             Cancel
           </Button>
-          <Button
-            variant="white"
-            type="button"
-            size="lg"
-            className="rounded-full flex-1"
-            disabled={count > 0}
-            onClick={() => setPreview(true)}
-          >
-            {count > 0 ? `${count}s` : 'Confirm'}
+          <Button variant="white" type="button" size="lg" className="rounded-full flex-1" disabled={count > 0} onClick={() => setPreview(true)}>
+            {count > 0 ? `${count}s` : "Confirm"}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -191,10 +155,7 @@ export default function UnlockUtxoDialog(props: IProps) {
   }
 
   return (
-    <Dialog
-      open
-      onOpenChange={props.onClose}
-    >
+    <Dialog open onOpenChange={props.onClose}>
       {renderContent()}
     </Dialog>
   )

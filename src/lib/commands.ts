@@ -9,19 +9,11 @@ import type {
   StoredEvent,
   VersionResponse,
   WalletNewAddressResponse,
-} from "./domain";
-import type {
-  ChannelClosing,
-  LspPricing,
-  LspConnectionInfo,
-  LspOrderItem,
-  LspOrdersResponse,
-  LspOptions,
-  LspQuoteInfoResponse,
-} from "./sdk/types";
-import { tauriInvoke } from "./tauri";
-import type { RgbContractsExportBundle } from "./domain";
-import { uint8ArrayToBase64 } from "./utils";
+} from "./domain"
+import type { ChannelClosing, LspPricing, LspConnectionInfo, LspOrderItem, LspOrdersResponse, LspOptions, LspQuoteInfoResponse } from "./sdk/types"
+import { tauriInvoke } from "./tauri"
+import type { RgbContractsExportBundle } from "./domain"
+import { uint8ArrayToBase64 } from "./utils"
 import type {
   BalancesDto,
   Bolt11DecodeRequest,
@@ -116,49 +108,49 @@ import type {
   WalletSendAllRequest,
   WalletSendRequest,
   WalletSendResponse,
-  WalletUtxosResponse
-} from "./sdk/generated-types";
+  WalletUtxosResponse,
+} from "./sdk/generated-types"
 
-export type UiLogLevel = "trace" | "debug" | "info" | "warn" | "error";
+export type UiLogLevel = "trace" | "debug" | "info" | "warn" | "error"
 
 export async function contextsList(): Promise<NodeContext[]> {
-  return tauriInvoke("contexts_list");
+  return tauriInvoke("contexts_list")
 }
 
 export async function contextsReload(): Promise<NodeContext[]> {
-  return tauriInvoke("contexts_reload");
+  return tauriInvoke("contexts_reload")
 }
 
 export async function contextsPath(): Promise<string> {
-  return tauriInvoke("contexts_path");
+  return tauriInvoke("contexts_path")
 }
 
 export async function logsPath(): Promise<string> {
-  return tauriInvoke("logs_path");
+  return tauriInvoke("logs_path")
 }
 
 export async function logsTail(limit?: number): Promise<string[]> {
-  return tauriInvoke("logs_tail", { limit: limit ?? null });
+  return tauriInvoke("logs_tail", { limit: limit ?? null })
 }
 
 export async function logUi(level: UiLogLevel, message: string, context?: unknown): Promise<void> {
-  return tauriInvoke("log_ui", { level, message, context: context ?? null });
+  return tauriInvoke("log_ui", { level, message, context: context ?? null })
 }
 
 export async function dockerEnvironment(): Promise<DockerEnvironmentResponse> {
-  return tauriInvoke("docker_environment");
+  return tauriInvoke("docker_environment")
 }
 
 export async function reStartLocalNode(nodeId: string): Promise<NodeContext> {
   return tauriInvoke("re_start_local_node", {
-    nodeId
-  });
+    nodeId,
+  })
 }
 
 export async function stopLocalNode(nodeId: string): Promise<NodeContext> {
   return tauriInvoke("stop_local_node", {
-    nodeId
-  });
+    nodeId,
+  })
 }
 
 /**
@@ -185,9 +177,7 @@ export async function stopLocalNode(nodeId: string): Promise<NodeContext> {
  * `bootstrapLocalNode` is the demo one-click counterpart and runs steps
  * 1–5 internally (mnemonic auto-generated, never exposed to the frontend).
  */
-export async function prepareNodeResources(
-  request?: BootstrapLocalNodeRequest,
-): Promise<NodeContext> {
+export async function prepareNodeResources(request?: BootstrapLocalNodeRequest): Promise<NodeContext> {
   return tauriInvoke("prepare_node_resources", {
     passwordHash: request?.passwordHash ?? "",
     ldkImage: request?.ldkImage ?? null,
@@ -199,20 +189,20 @@ export async function prepareNodeResources(
     esploraUrl: request?.esploraUrl ?? null,
     isLsp: request?.isLsp ?? false,
     isMaker: request?.isMaker ?? false,
-  });
+  })
 }
 
 export async function bootstrapLocalEnvironment(): Promise<BootstrapLocalEnvironmentResponse> {
-  return tauriInvoke("bootstrap_local_environment");
+  return tauriInvoke("bootstrap_local_environment")
 }
 
 export async function nodeMainHttp(
   nodeId: string,
   request: {
-    method: "GET" | "POST" | "PUT" | "DELETE" | "PATCH";
-    path: string;
-    headers?: Record<string, string> | null;
-    bodyText?: string | null;
+    method: "GET" | "POST" | "PUT" | "DELETE" | "PATCH"
+    path: string
+    headers?: Record<string, string> | null
+    bodyText?: string | null
   },
 ): Promise<NodeHttpProxyResponse> {
   return tauriInvoke("node_main_http", {
@@ -221,118 +211,114 @@ export async function nodeMainHttp(
     path: request.path,
     headers: request.headers ?? null,
     bodyText: request.bodyText ?? null,
-  });
+  })
 }
 
 export async function eventsStartAll(): Promise<void> {
-  return tauriInvoke("events_start_all");
+  return tauriInvoke("events_start_all")
 }
 
 export async function eventsStart(nodeId: string): Promise<void> {
-  return tauriInvoke("events_start", { nodeId: nodeId });
+  return tauriInvoke("events_start", { nodeId: nodeId })
 }
 
 export async function eventsStop(nodeId: string): Promise<void> {
-  return tauriInvoke("events_stop", { nodeId: nodeId });
+  return tauriInvoke("events_stop", { nodeId: nodeId })
 }
 
 export async function eventsList(nodeId: string, limit?: number): Promise<StoredEvent[]> {
-  return tauriInvoke("events_list", { nodeId: nodeId, limit: limit ?? null });
+  return tauriInvoke("events_list", { nodeId: nodeId, limit: limit ?? null })
 }
 
 export async function eventsClear(nodeId: string): Promise<void> {
-  return tauriInvoke("events_clear", { nodeId: nodeId });
+  return tauriInvoke("events_clear", { nodeId: nodeId })
 }
 
 export async function eventsStatus(nodeId: string): Promise<EventsStatus> {
-  return tauriInvoke("events_status", { nodeId: nodeId });
+  return tauriInvoke("events_status", { nodeId: nodeId })
 }
 
 export async function eventsStatusAll(): Promise<Record<string, EventsStatus>> {
-  return tauriInvoke("events_status_all");
+  return tauriInvoke("events_status_all")
 }
 
 export async function eventsHttpDebugGet(): Promise<boolean> {
-  return tauriInvoke("events_http_debug_get");
+  return tauriInvoke("events_http_debug_get")
 }
 
 export async function eventsHttpDebugSet(enabled: boolean): Promise<void> {
-  return tauriInvoke("events_http_debug_set", { enabled });
+  return tauriInvoke("events_http_debug_set", { enabled })
 }
 
 export async function contextsUpsert(context: NodeContext): Promise<void> {
-  return tauriInvoke("contexts_upsert", { context });
+  return tauriInvoke("contexts_upsert", { context })
 }
 
 export async function contextsUpdateImage(nodeId: string, image: string): Promise<void> {
-  return tauriInvoke("contexts_update_image", { nodeId: nodeId, image: image });
+  return tauriInvoke("contexts_update_image", { nodeId: nodeId, image: image })
 }
 
 export async function contextsRemove(nodeId: string): Promise<void> {
-  return tauriInvoke("contexts_remove", { nodeId: nodeId });
+  return tauriInvoke("contexts_remove", { nodeId: nodeId })
 }
 
 export async function nodeMainStatus(nodeId: string): Promise<StatusDto> {
-  return tauriInvoke("node_main_status", { nodeId: nodeId });
+  return tauriInvoke("node_main_status", { nodeId: nodeId })
 }
 
 export async function nodeMainVersion(nodeId: string): Promise<VersionResponse> {
-  return tauriInvoke("node_main_version", { nodeId: nodeId });
+  return tauriInvoke("node_main_version", { nodeId: nodeId })
 }
 
 export async function nodeMainNodeId(nodeId: string): Promise<NodeIdResponse> {
-  return tauriInvoke("node_main_node_id", { nodeId: nodeId });
+  return tauriInvoke("node_main_node_id", { nodeId: nodeId })
 }
 
 export async function nodeMainListeningAddresses(nodeId: string): Promise<ListeningAddressesResponse> {
-  return tauriInvoke("node_main_listening_addresses", { nodeId: nodeId });
+  return tauriInvoke("node_main_listening_addresses", { nodeId: nodeId })
 }
 
 export async function nodeMainPeers(nodeId: string): Promise<PeerDetailsDto[]> {
-  return tauriInvoke("node_main_peers", { nodeId: nodeId });
+  return tauriInvoke("node_main_peers", { nodeId: nodeId })
 }
 
 export async function nodeMainPeersConnect(nodeId: string, request: PeerConnectRequest): Promise<OkResponse> {
-  return tauriInvoke("node_main_peers_connect", { nodeId: nodeId, request: request });
+  return tauriInvoke("node_main_peers_connect", { nodeId: nodeId, request: request })
 }
 
 export async function nodeMainPeersDisconnect(nodeId: string, request: PeerDisconnectRequest): Promise<OkResponse> {
-  return tauriInvoke("node_main_peers_disconnect", { nodeId: nodeId, request: request });
+  return tauriInvoke("node_main_peers_disconnect", { nodeId: nodeId, request: request })
 }
 
 export async function nodeMainBalances(nodeId: string): Promise<BalancesDto> {
-  return tauriInvoke("node_main_balances", { nodeId: nodeId });
+  return tauriInvoke("node_main_balances", { nodeId: nodeId })
 }
 
 export async function nodeWalletNewAddress(nodeId: string): Promise<WalletNewAddressResponse> {
-  return tauriInvoke("node_wallet_address_new", { nodeId: nodeId });
+  return tauriInvoke("node_wallet_address_new", { nodeId: nodeId })
 }
 export async function nodeWalletAddressCurrent(nodeId: string): Promise<WalletNewAddressResponse> {
-  return tauriInvoke("node_wallet_address_current", { nodeId: nodeId });
+  return tauriInvoke("node_wallet_address_current", { nodeId: nodeId })
 }
 
 export async function nodeWalletSync(nodeId: string): Promise<OkResponse> {
-  return tauriInvoke("node_wallet_sync", { nodeId: nodeId });
+  return tauriInvoke("node_wallet_sync", { nodeId: nodeId })
 }
 
 export async function nodeRgbSync(nodeId: string): Promise<OkResponse> {
-  return tauriInvoke("node_rgb_sync", { nodeId: nodeId });
+  return tauriInvoke("node_rgb_sync", { nodeId: nodeId })
 }
 
 export async function nodeRgbContracts(nodeId: string): Promise<RgbContractsResponse> {
-  return tauriInvoke("node_rgb_contracts", { nodeId: nodeId });
+  return tauriInvoke("node_rgb_contracts", { nodeId: nodeId })
 }
 
 export async function nodeRgbContractIssue(nodeId: string, request: RgbContractsIssueRequest): Promise<RgbContractsIssueResponse> {
-  return tauriInvoke("node_rgb_contract_issue", { nodeId: nodeId, request: request });
+  return tauriInvoke("node_rgb_contract_issue", { nodeId: nodeId, request: request })
 }
 
-export async function nodeRgbContractExportBundle(
-  nodeId: string,
-  contractId: string,
-  format?: "raw" | "gzip" | "zip",
-): Promise<RgbContractsExportBundle> {
-  return tauriInvoke("node_rgb_contract_export_bundle", { nodeId: nodeId, contractId: contractId, format: format ?? null });
+export async function nodeRgbContractExportBundle(nodeId: string, contractId: string, format?: "raw" | "gzip" | "zip"): Promise<RgbContractsExportBundle> {
+  return tauriInvoke("node_rgb_contract_export_bundle", { nodeId: nodeId, contractId: contractId, format: format ?? null })
 }
 
 export async function nodeRgbContractImportBundle(
@@ -346,217 +332,183 @@ export async function nodeRgbContractImportBundle(
     contractId: contractId,
     format: format ?? null,
     archiveBase64: archiveBase64,
-  });
+  })
 }
 
 export async function nodeRgbContractBalance(nodeId: string, contractId: string): Promise<RgbContractBalanceResponse> {
-  return tauriInvoke("node_rgb_contract_balance", { nodeId: nodeId, contractId: contractId });
+  return tauriInvoke("node_rgb_contract_balance", { nodeId: nodeId, contractId: contractId })
 }
 
-export async function nodeRgbLnInvoiceCreate(
-  nodeId: string,
-  request: RgbLnInvoiceCreateRequest,
-): Promise<RgbLnInvoiceResponse> {
-  return tauriInvoke("node_rgb_ln_invoice_create", { nodeId: nodeId, request: request });
+export async function nodeRgbLnInvoiceCreate(nodeId: string, request: RgbLnInvoiceCreateRequest): Promise<RgbLnInvoiceResponse> {
+  return tauriInvoke("node_rgb_ln_invoice_create", { nodeId: nodeId, request: request })
 }
 
-export async function nodeRgbLnInvoiceEstimateCarrier(
-  nodeId: string,
-): Promise<{
+export async function nodeRgbLnInvoiceEstimateCarrier(nodeId: string): Promise<{
   minimum_viable_carrier_amount_msat: string
   receive_available: boolean
 }> {
-  return tauriInvoke("node_rgb_ln_estimate_carrier", { nodeId: nodeId });
+  return tauriInvoke("node_rgb_ln_estimate_carrier", { nodeId: nodeId })
 }
 
 export async function nodeRgbLnPay(nodeId: string, request: RgbLnPayRequest): Promise<SendResponse> {
-  return tauriInvoke("node_rgb_ln_pay", { nodeId: nodeId, request: request });
+  return tauriInvoke("node_rgb_ln_pay", { nodeId: nodeId, request: request })
 }
 
 export async function nodeMainChannels(nodeId: string): Promise<ChannelDetailsExtendedDto[]> {
-  return tauriInvoke("node_main_channels", { nodeId: nodeId });
+  return tauriInvoke("node_main_channels", { nodeId: nodeId })
 }
 
 export async function nodeMainChannelsClosing(nodeId: string): Promise<ChannelClosing[]> {
-  return tauriInvoke("node_main_channels_closing", { nodeId: nodeId });
+  return tauriInvoke("node_main_channels_closing", { nodeId: nodeId })
 }
 
 export async function nodeChannelOpen(nodeId: string, request: OpenChannelRequest): Promise<OpenChannelResponse> {
-  return tauriInvoke("node_channel_open", { nodeId: nodeId, request: request });
+  return tauriInvoke("node_channel_open", { nodeId: nodeId, request: request })
 }
 
 export async function nodeBolt11Receive(nodeId: string, request: Bolt11ReceiveRequest): Promise<Bolt11ReceiveResponse> {
-  return tauriInvoke("node_bolt11_receive", { nodeId: nodeId, request: request });
+  return tauriInvoke("node_bolt11_receive", { nodeId: nodeId, request: request })
 }
 
-export async function nodeBolt11ReceiveVar(
-  nodeId: string,
-  request: Bolt11ReceiveVarRequest,
-): Promise<Bolt11ReceiveResponse> {
-  return tauriInvoke("node_bolt11_receive_var", { nodeId: nodeId, request: request });
+export async function nodeBolt11ReceiveVar(nodeId: string, request: Bolt11ReceiveVarRequest): Promise<Bolt11ReceiveResponse> {
+  return tauriInvoke("node_bolt11_receive_var", { nodeId: nodeId, request: request })
 }
 
 export async function nodeBolt11Decode(nodeId: string, request: Bolt11DecodeRequest): Promise<Bolt11DecodeResponse> {
-  return tauriInvoke("node_bolt11_decode", { nodeId: nodeId, request: request });
+  return tauriInvoke("node_bolt11_decode", { nodeId: nodeId, request: request })
 }
 
 export async function nodeBolt11Send(nodeId: string, request: Bolt11SendRequest): Promise<SendResponse> {
-  return tauriInvoke("node_bolt11_send", { nodeId: nodeId, request: request });
+  return tauriInvoke("node_bolt11_send", { nodeId: nodeId, request: request })
 }
 
-export async function nodeBolt11SendUsingAmount(
-  nodeId: string,
-  request: Bolt11SendUsingAmountRequest,
-): Promise<SendResponse> {
-  return tauriInvoke("node_bolt11_send_using_amount", { nodeId: nodeId, request: request });
+export async function nodeBolt11SendUsingAmount(nodeId: string, request: Bolt11SendUsingAmountRequest): Promise<SendResponse> {
+  return tauriInvoke("node_bolt11_send_using_amount", { nodeId: nodeId, request: request })
 }
 
 export async function nodeBolt11Pay(nodeId: string, request: Bolt11PayRequest): Promise<Bolt11PayResponse> {
-  return tauriInvoke("node_bolt11_pay", { nodeId: nodeId, request: request });
+  return tauriInvoke("node_bolt11_pay", { nodeId: nodeId, request: request })
 }
 
 // offer with fixed amount
 export async function nodeBolt12OfferReceive(nodeId: string, request: Bolt12OfferReceiveRequest): Promise<Bolt12OfferResponse> {
-  return tauriInvoke("node_bolt12_offer_receive", { nodeId: nodeId, request: request });
+  return tauriInvoke("node_bolt12_offer_receive", { nodeId: nodeId, request: request })
 }
 
 // offer with variable amount
-export async function nodeBolt12OfferReceiveVar(
-  nodeId: string,
-  request: Bolt12OfferReceiveVarRequest,
-): Promise<Bolt12OfferResponse> {
-  return tauriInvoke("node_bolt12_offer_receive_var", { nodeId: nodeId, request: request });
+export async function nodeBolt12OfferReceiveVar(nodeId: string, request: Bolt12OfferReceiveVarRequest): Promise<Bolt12OfferResponse> {
+  return tauriInvoke("node_bolt12_offer_receive_var", { nodeId: nodeId, request: request })
 }
 
-export async function nodeBolt12OfferDecode(
-  nodeId: string,
-  request: Bolt12OfferDecodeRequest,
-): Promise<Bolt12OfferDecodeResponse> {
-  return tauriInvoke("node_bolt12_offer_decode", { nodeId: nodeId, request: request });
+export async function nodeBolt12OfferDecode(nodeId: string, request: Bolt12OfferDecodeRequest): Promise<Bolt12OfferDecodeResponse> {
+  return tauriInvoke("node_bolt12_offer_decode", { nodeId: nodeId, request: request })
 }
 
 export async function nodeBolt12OfferSend(nodeId: string, request: Bolt12OfferSendRequest): Promise<SendResponse> {
-  return tauriInvoke("node_bolt12_offer_send", { nodeId: nodeId, request: request });
+  return tauriInvoke("node_bolt12_offer_send", { nodeId: nodeId, request: request })
 }
 
-export async function nodeBolt12RefundInitiate(
-  nodeId: string,
-  request: Bolt12RefundInitiateRequest,
-): Promise<Bolt12RefundInitiateResponse> {
-  return tauriInvoke("node_bolt12_refund_initiate", { nodeId: nodeId, request: request });
+export async function nodeBolt12RefundInitiate(nodeId: string, request: Bolt12RefundInitiateRequest): Promise<Bolt12RefundInitiateResponse> {
+  return tauriInvoke("node_bolt12_refund_initiate", { nodeId: nodeId, request: request })
 }
 
-export async function nodeBolt12RefundDecode(
-  nodeId: string,
-  request: Bolt12RefundDecodeRequest,
-): Promise<Bolt12RefundDecodeResponse> {
-  return tauriInvoke("node_bolt12_refund_decode", { nodeId: nodeId, request: request });
+export async function nodeBolt12RefundDecode(nodeId: string, request: Bolt12RefundDecodeRequest): Promise<Bolt12RefundDecodeResponse> {
+  return tauriInvoke("node_bolt12_refund_decode", { nodeId: nodeId, request: request })
 }
 
-export async function nodeBolt12RefundRequestPayment(
-  nodeId: string,
-  request: Bolt12RefundRequestPaymentRequest,
-): Promise<Bolt12RefundRequestPaymentResponse> {
-  return tauriInvoke("node_bolt12_refund_request_payment", { nodeId: nodeId, request: request });
+export async function nodeBolt12RefundRequestPayment(nodeId: string, request: Bolt12RefundRequestPaymentRequest): Promise<Bolt12RefundRequestPaymentResponse> {
+  return tauriInvoke("node_bolt12_refund_request_payment", { nodeId: nodeId, request: request })
 }
 
 export async function nodePaymentsList(nodeId: string): Promise<PaymentDetailsDto[]> {
-  return tauriInvoke("node_payments_list", { nodeId: nodeId });
+  return tauriInvoke("node_payments_list", { nodeId: nodeId })
 }
 
 export async function nodePaymentGet(nodeId: string, paymentId: string): Promise<PaymentDetailsDto> {
-  return tauriInvoke("node_payment_get", { nodeId: nodeId, paymentId: paymentId });
+  return tauriInvoke("node_payment_get", { nodeId: nodeId, paymentId: paymentId })
 }
 
-export async function nodePaymentWait(
-  nodeId: string,
-  paymentId: string,
-  request: PaymentWaitRequest,
-): Promise<PaymentWaitResponse> {
-  return tauriInvoke("node_payment_wait", { nodeId: nodeId, paymentId: paymentId, request: request });
+export async function nodePaymentWait(nodeId: string, paymentId: string, request: PaymentWaitRequest): Promise<PaymentWaitResponse> {
+  return tauriInvoke("node_payment_wait", { nodeId: nodeId, paymentId: paymentId, request: request })
 }
 
 export async function nodePaymentAbandon(nodeId: string, paymentId: string): Promise<OkResponse> {
-  return tauriInvoke("node_payment_abandon", { nodeId: nodeId, paymentId: paymentId });
+  return tauriInvoke("node_payment_abandon", { nodeId: nodeId, paymentId: paymentId })
 }
 
 export async function nodeChannelClose(nodeId: string, request: CloseChannelRequest): Promise<OkResponse> {
-  return tauriInvoke("node_channel_close", { nodeId: nodeId, request: request });
+  return tauriInvoke("node_channel_close", { nodeId: nodeId, request: request })
 }
 
 export async function nodeChannelForceClose(nodeId: string, request: CloseChannelRequest): Promise<OkResponse> {
-  return tauriInvoke("node_channel_force_close", { nodeId: nodeId, request: request });
+  return tauriInvoke("node_channel_force_close", { nodeId: nodeId, request: request })
 }
 
 export async function nodeMainHealthz(nodeId: string): Promise<OkResponse> {
-  return tauriInvoke("node_main_healthz", { nodeId: nodeId });
+  return tauriInvoke("node_main_healthz", { nodeId: nodeId })
 }
 
 export async function nodeMainReadyz(nodeId: string): Promise<OkResponse> {
-  return tauriInvoke("node_main_readyz", { nodeId: nodeId });
+  return tauriInvoke("node_main_readyz", { nodeId: nodeId })
 }
 
 export async function nodeControlStatus(nodeId: string): Promise<ControlStatusDto> {
-  return tauriInvoke("node_control_status", { nodeId: nodeId });
+  return tauriInvoke("node_control_status", { nodeId: nodeId })
 }
 
 export async function nodeUnlock(nodeId: string): Promise<ControlStatusDto> {
-  return tauriInvoke("node_unlock", { nodeId: nodeId });
+  return tauriInvoke("node_unlock", { nodeId: nodeId })
 }
 
 export async function nodeLock(nodeId: string): Promise<ControlStatusDto> {
-  return tauriInvoke("node_lock", { nodeId: nodeId });
+  return tauriInvoke("node_lock", { nodeId: nodeId })
 }
 
-export async function pluginWalletAssetExport(
-  nodeId: string,
-  contractId: string,
-  coreRpc: string,
-): Promise<RgbContractsExportBundle> {
+export async function pluginWalletAssetExport(nodeId: string, contractId: string, coreRpc: string): Promise<RgbContractsExportBundle> {
   // Get descriptor from node
-  const descriptorData = await nodeRgbDescriptor(nodeId);
-  const descriptor = descriptorData.derived_descriptors?.[0].descriptor;
+  const descriptorData = await nodeRgbDescriptor(nodeId)
+  const descriptor = descriptorData.derived_descriptors?.[0].descriptor
 
   return tauriInvoke("plugin_wallet_asset_export", {
     nodeId,
     coreRpc,
     contractId,
     descriptor,
-  });
+  })
 }
 
 // Unused
 export async function pluginWalletTransferConsignmentExport(paymentId: string): Promise<RgbContractsExportBundle> {
-  return tauriInvoke("plugin_wallet_transfer_consignment_export", { paymentId });
+  return tauriInvoke("plugin_wallet_transfer_consignment_export", { paymentId })
 }
 
 export async function downloadTransferConsignmentFromLinkWithoutVerify(nodeId: string, fullLink: string): Promise<RgbContractsExportBundle> {
   return tauriInvoke("download_transfer_consignment_from_local", {
     nodeId,
-    link: fullLink
-  });
+    link: fullLink,
+  })
 }
 
 export async function downloadTransferConsignmentFromLink(nodeId: string, fullLink: string): Promise<RgbContractsExportBundle> {
   // Parse payment_id from link query params
-  const url = new URL(fullLink);
-  const paymentId = url.searchParams.get("payment_id");
+  const url = new URL(fullLink)
+  const paymentId = url.searchParams.get("payment_id")
   if (!paymentId) {
-    throw new Error("Invalid link: missing payment_id query parameter");
+    throw new Error("Invalid link: missing payment_id query parameter")
   }
 
   // Get descriptor from node
-  const descriptorData = await nodeRgbDescriptor(nodeId);
+  const descriptorData = await nodeRgbDescriptor(nodeId)
 
-  const descriptor = descriptorData.derived_descriptors?.[0].descriptor;
-  const link = url.protocol + "//" + url.host + url.pathname;
+  const descriptor = descriptorData.derived_descriptors?.[0].descriptor
+  const link = url.protocol + "//" + url.host + url.pathname
 
   return tauriInvoke("download_transfer_consignment_from_link", {
     nodeId,
     link,
     paymentId,
-    descriptor
-  });
+    descriptor,
+  })
 }
 
 export async function nodeRgbOnchainTransferConsignmentAccept(
@@ -564,13 +516,13 @@ export async function nodeRgbOnchainTransferConsignmentAccept(
   invoice: string,
   fileData: string,
   format?: "raw" | "gzip" | "zip",
-): Promise<{ contract_id: string, amount: string }> {
+): Promise<{ contract_id: string; amount: string }> {
   return tauriInvoke("node_rgb_onchain_transfer_consignment_accept", {
     nodeId: nodeId,
     format: format ?? null,
     invoice: invoice,
     transferConsignmentBase64: fileData,
-  });
+  })
 }
 
 // export async function nodeRgbUtxosSummary(nodeId: string,): Promise<{
@@ -579,18 +531,15 @@ export async function nodeRgbOnchainTransferConsignmentAccept(
 //   return tauriInvoke("node_rgb_utxos_summary", { nodeId });
 // }
 
-export async function nodeRgbOnchainInvoiceCreate(
-  nodeId: string,
-  request: RgbOnchainInvoiceCreateRequest,
-): Promise<RgbOnchainInvoiceResponse> {
-  return tauriInvoke("node_rgb_onchain_invoice_create", { nodeId: nodeId, request: request });
+export async function nodeRgbOnchainInvoiceCreate(nodeId: string, request: RgbOnchainInvoiceCreateRequest): Promise<RgbOnchainInvoiceResponse> {
+  return tauriInvoke("node_rgb_onchain_invoice_create", { nodeId: nodeId, request: request })
 }
 
 export async function nodeRgbNewAddress(nodeId: string): Promise<WalletNewAddressResponse> {
-  return tauriInvoke("node_rgb_address_new", { nodeId: nodeId });
+  return tauriInvoke("node_rgb_address_new", { nodeId: nodeId })
 }
 export async function nodeRgbAddressCurrent(nodeId: string): Promise<WalletNewAddressResponse> {
-  return tauriInvoke("node_rgb_address_current", { nodeId: nodeId });
+  return tauriInvoke("node_rgb_address_current", { nodeId: nodeId })
 }
 
 export async function nodeRgbIssuersImport(
@@ -605,77 +554,76 @@ export async function nodeRgbIssuersImport(
     name: name,
     format: format ?? null,
     archiveBase64: archiveBase64,
-  });
+  })
 }
 
 export async function nodeRgbIssuers(nodeId: string): Promise<RgbIssuersResponse> {
-  return tauriInvoke("node_rgb_issuers", { nodeId: nodeId });
+  return tauriInvoke("node_rgb_issuers", { nodeId: nodeId })
 }
 
-export async function nodeRgbOnchainTransferConsignmentDownload(
-  nodeId: string,
-  consignmentKey: string,
-  format = 'raw'
-): Promise<{ archive_base64: string }> {
+export async function nodeRgbOnchainTransferConsignmentDownload(nodeId: string, consignmentKey: string, format = "raw"): Promise<{ archive_base64: string }> {
   return tauriInvoke("node_rgb_onchain_transfer_consignment_download", {
     nodeId,
     consignmentKey,
-    format
-  });
+    format,
+  })
 }
 
-export async function nodeRgbOnchainSend(nodeId: string, request: { invoice: string, fee_rate_sats_per_vb: number }): Promise<RgbOnchainSendResponse> {
-  return tauriInvoke("node_rgb_onchain_send", { nodeId: nodeId, request });
+export async function nodeRgbOnchainSend(nodeId: string, request: { invoice: string; fee_rate_sats_per_vb: number }): Promise<RgbOnchainSendResponse> {
+  return tauriInvoke("node_rgb_onchain_send", { nodeId: nodeId, request })
 }
 
 // Unused
 export async function pluginWalletTransferConsignmentAccept(consignment: string): Promise<any> {
-  const res = await tauriInvoke("plugin_wallet_transfer_consignment_accept", { consignmentBase64: consignment });
+  const res = await tauriInvoke("plugin_wallet_transfer_consignment_accept", { consignmentBase64: consignment })
   return res as any
 }
 
 export async function nodeRgbOnchainPayments(nodeId: string): Promise<RgbOnchainPaymentsResponse> {
-  return tauriInvoke("rgb_onchain_payments", { nodeId: nodeId });
+  return tauriInvoke("rgb_onchain_payments", { nodeId: nodeId })
 }
 
 export async function nodeRgbDescriptor(nodeId: string): Promise<RgbDescriptorResponse> {
-  return tauriInvoke("node_rgb_descriptor", { nodeId: nodeId });
+  return tauriInvoke("node_rgb_descriptor", { nodeId: nodeId })
 }
 
 export async function nodeSignMessage(nodeId: string, body: RgbSignMessageRequest): Promise<RgbSignMessageResponse> {
-  return tauriInvoke("node_rgb_sign_message", { nodeId: nodeId, request: body });
+  return tauriInvoke("node_rgb_sign_message", { nodeId: nodeId, request: body })
 }
 
-export async function nodeRgbLnInvoiceDecode(nodeId: string, request: Bolt11DecodeRequest): Promise<{
-  "asset_amount": string,
-  "carrier_amount_msat": string
-  "contract_id": string
-  "destination": string,
-  "expiry_secs": string,
-  "payment_hash": string
+export async function nodeRgbLnInvoiceDecode(
+  nodeId: string,
+  request: Bolt11DecodeRequest,
+): Promise<{
+  asset_amount: string
+  carrier_amount_msat: string
+  contract_id: string
+  destination: string
+  expiry_secs: string
+  payment_hash: string
 }> {
-  return tauriInvoke("node_rgb_ln_invoice_decode", { nodeId, request });
+  return tauriInvoke("node_rgb_ln_invoice_decode", { nodeId, request })
 }
 
 export async function mem_cache_set(key: string, value: string): Promise<void> {
-  return tauriInvoke("mem_cache_set", { key, value });
+  return tauriInvoke("mem_cache_set", { key, value })
 }
 export async function mem_cache_get(key: string): Promise<string | null> {
-  return tauriInvoke("mem_cache_get", { key });
+  return tauriInvoke("mem_cache_get", { key })
 }
 export async function mem_cache_remove(key: string): Promise<string | null> {
-  return tauriInvoke("mem_cache_remove", { key });
+  return tauriInvoke("mem_cache_remove", { key })
 }
 
 export async function nodeRgbCli(nodeId: string, args: string[]): Promise<string> {
-  return tauriInvoke("node_rgb_cli", { nodeId, args });
+  return tauriInvoke("node_rgb_cli", { nodeId, args })
 }
 
 export async function nodeRgbBackUpWallet(nodeId: string, saveDir: string): Promise<{ backup_path: string }> {
   return tauriInvoke("node_rgb_cli_wallet_backup_export", {
     nodeId: nodeId,
     saveDir: saveDir,
-  });
+  })
 }
 
 // ---------------------------------------------------------------------------
@@ -688,8 +636,8 @@ export async function nodeRgbBackUpWallet(nodeId: string, saveDir: string): Prom
 
 export type WalletNewMnemonicResponse = {
   /** Space-separated 24-word BIP39 mnemonic. Never logged or persisted by Rust. */
-  mnemonic: string;
-};
+  mnemonic: string
+}
 
 /**
  * Spawn `docker run --rm <image> rgbldkd --output-format=json wallet new-mnemonic`
@@ -697,19 +645,19 @@ export type WalletNewMnemonicResponse = {
  * — no data-dir, no passphrase, no mounts required.
  */
 export async function walletNewMnemonicCli(image: string): Promise<WalletNewMnemonicResponse> {
-  return tauriInvoke("wallet_new_mnemonic_cli", { image });
+  return tauriInvoke("wallet_new_mnemonic_cli", { image })
 }
 
 export type NodeRunResponse = {
   /** Name of the daemon container that is now running. */
-  container_name: string;
+  container_name: string
   /**
    * True if the daemon container was already running when this command was
    * called; false if we just (re-)started it. Use this to suppress redundant
    * "node started" toasts when the user retriggers the action.
    */
-  already_running: boolean;
-};
+  already_running: boolean
+}
 
 /**
  * Start (or restart) the node's persistent rgbldkd daemon container.
@@ -728,17 +676,14 @@ export type NodeRunResponse = {
  * up. If the container exists but is stopped, runs `docker start` rather
  * than recreating it (preserves the original docker config).
  */
-export async function nodeRunCli(
-  nodeId: string,
-  image?: string,
-): Promise<NodeRunResponse> {
-  return tauriInvoke("node_run_cli", { nodeId, image: image ?? null });
+export async function nodeRunCli(nodeId: string, image?: string): Promise<NodeRunResponse> {
+  return tauriInvoke("node_run_cli", { nodeId, image: image ?? null })
 }
 
 export type WalletInitResponse = {
   /** Optional human-readable confirmation from rgbldkd. */
-  message: string | null;
-};
+  message: string | null
+}
 
 /**
  * Initialize the keystore for a previously-bootstrapped node using a
@@ -755,12 +700,8 @@ export type WalletInitResponse = {
  * it after the command completes. The passphrase reuses the existing
  * `<data-root>/secrets/keystore.passphrase` — the user never sees it.
  */
-export async function walletInitCli(
-  nodeId: string,
-  mnemonic: string,
-  image?: string,
-): Promise<WalletInitResponse> {
-  return tauriInvoke("wallet_init_cli", { nodeId, image: image ?? null, mnemonic });
+export async function walletInitCli(nodeId: string, mnemonic: string, image?: string): Promise<WalletInitResponse> {
+  return tauriInvoke("wallet_init_cli", { nodeId, image: image ?? null, mnemonic })
 }
 
 export type WalletShowMnemonicResponse = {
@@ -769,8 +710,8 @@ export type WalletShowMnemonicResponse = {
    * log, persist, or send across the network. Clear from memory as soon as
    * the reveal flow ends.
    */
-  mnemonic: string;
-};
+  mnemonic: string
+}
 
 /**
  * Reveal the node's stored BIP39 mnemonic by spawning
@@ -787,20 +728,16 @@ export type WalletShowMnemonicResponse = {
  *     reveal UI is dismissed; never store it in IndexedDB, localStorage, or
  *     Zustand persisters.
  */
-export async function walletShowMnemonicCli(
-  nodeId: string,
-  confirm: boolean,
-  image?: string,
-): Promise<WalletShowMnemonicResponse> {
-  return tauriInvoke("wallet_show_mnemonic_cli", { nodeId, image: image ?? null, confirm });
+export async function walletShowMnemonicCli(nodeId: string, confirm: boolean, image?: string): Promise<WalletShowMnemonicResponse> {
+  return tauriInvoke("wallet_show_mnemonic_cli", { nodeId, image: image ?? null, confirm })
 }
 
 export type BackupExportResponse = {
   /** Absolute path to the archive that was written. */
-  output_path: string;
+  output_path: string
   /** Archive size in bytes (null if stat failed). */
-  size_bytes: number | null;
-};
+  size_bytes: number | null
+}
 
 /**
  * Export the node's data-dir as a backup archive to `outputPath`.
@@ -822,24 +759,19 @@ export type BackupExportResponse = {
  *
  * `image` and `network` default to the context's values if omitted.
  */
-export async function backupExportCli(
-  nodeId: string,
-  outputPath: string,
-  image?: string,
-  network?: string,
-): Promise<BackupExportResponse> {
+export async function backupExportCli(nodeId: string, outputPath: string, image?: string, network?: string): Promise<BackupExportResponse> {
   return tauriInvoke("backup_export_cli", {
     nodeId,
     image: image ?? null,
     outputPath,
     network: network ?? null,
-  });
+  })
 }
 
 export type BackupImportResponse = {
   /** Optional human-readable confirmation from rgbldkd. */
-  message: string | null;
-};
+  message: string | null
+}
 
 /**
  * Restore a node's data-dir from a backup archive.
@@ -873,20 +805,14 @@ export type BackupImportResponse = {
  * mnemonic that was used to produce the backup, otherwise the node won't
  * unlock.
  */
-export async function backupImportCli(
-  nodeId: string,
-  archivePath: string,
-  autoStop: boolean,
-  image?: string,
-  network?: string,
-): Promise<BackupImportResponse> {
+export async function backupImportCli(nodeId: string, archivePath: string, autoStop: boolean, image?: string, network?: string): Promise<BackupImportResponse> {
   return tauriInvoke("backup_import_cli", {
     nodeId,
     image: image ?? null,
     archivePath,
     network: network ?? null,
     autoStop,
-  });
+  })
 }
 
 /**
@@ -900,17 +826,17 @@ export async function backupImportCli(
  */
 export type BackupInspectResponse = {
   manifest: {
-    format_version: number;
-    network: string;
-    created_at_unix_secs: number;
-    rgbldkd_version?: string | null;
-    master_fingerprint?: string | null;
-    node_alias?: string | null;
-    node_id?: string | null;
-    files?: Array<{ path: string; size: number; sha256: string }>;
-    [extra: string]: unknown;
-  };
-};
+    format_version: number
+    network: string
+    created_at_unix_secs: number
+    rgbldkd_version?: string | null
+    master_fingerprint?: string | null
+    node_alias?: string | null
+    node_id?: string | null
+    files?: Array<{ path: string; size: number; sha256: string }>
+    [extra: string]: unknown
+  }
+}
 
 /**
  * Preview a backup archive's manifest without writing anything to disk.
@@ -932,14 +858,11 @@ export type BackupInspectResponse = {
  * `manifest.rgbldkd_version` against the daemon version to warn the user
  * about potential incompatibility, but inspect itself never rejects.
  */
-export async function backupInspectArchiveCli(
-  image: string,
-  archivePath: string,
-): Promise<BackupInspectResponse> {
+export async function backupInspectArchiveCli(image: string, archivePath: string): Promise<BackupInspectResponse> {
   return tauriInvoke("backup_inspect_archive_cli", {
     image,
     archivePath,
-  });
+  })
 }
 
 /**
@@ -948,7 +871,7 @@ export async function backupInspectArchiveCli(
  * suitable for storing in contexts.json as `password_hash`.
  */
 export async function hashPassword(password: string): Promise<string> {
-  return tauriInvoke("hash_password", { password });
+  return tauriInvoke("hash_password", { password })
 }
 
 /**
@@ -958,16 +881,19 @@ export async function hashPassword(password: string): Promise<string> {
  * Returns `true` on match, `false` on mismatch.
  */
 export async function verifyPassword(nodeId: string, password: string): Promise<boolean> {
-  return tauriInvoke("verify_password", { nodeId, password });
+  return tauriInvoke("verify_password", { nodeId, password })
 }
 
 /**
  * @param refresh When true, asks the node to refresh its UTXO view before returning.
  */
-export async function nodeRgbUtxos(nodeId: string, refresh: boolean = true): Promise<{
+export async function nodeRgbUtxos(
+  nodeId: string,
+  refresh: boolean = true,
+): Promise<{
   utxos: RgbUtxoDto[]
 }> {
-  return tauriInvoke("node_rgb_utxos", { nodeId, refresh });
+  return tauriInvoke("node_rgb_utxos", { nodeId, refresh })
 }
 
 export async function walletRecommendedFees(rpc: string): Promise<{
@@ -975,261 +901,261 @@ export async function walletRecommendedFees(rpc: string): Promise<{
   halfHourFee: number
   hourFee: number
 }> {
-  return tauriInvoke("wallet_recommended_fees", { rpc });
+  return tauriInvoke("wallet_recommended_fees", { rpc })
 }
 
 export async function nodeWalletL1Utxos(nodeId: string): Promise<WalletUtxosResponse> {
-  return tauriInvoke("node_wallet_l1_utxos", { nodeId });
+  return tauriInvoke("node_wallet_l1_utxos", { nodeId })
 }
 
 export async function nodeRgbUtxoSweep(nodeId: string, request: RgbUtxosSweepRequest): Promise<RgbUtxosSweepResponse> {
-  return tauriInvoke("node_rgb_utxo_sweep", { nodeId, request });
+  return tauriInvoke("node_rgb_utxo_sweep", { nodeId, request })
 }
 
 export async function nodeRgbUtxosFund(nodeId: string, request: RgbUtxosFundRequest): Promise<RgbUtxosFundResponse> {
-  return tauriInvoke("node_rgb_utxos_fund", { nodeId, request });
+  return tauriInvoke("node_rgb_utxos_fund", { nodeId, request })
 }
 
 export async function nodeRgbUtxoTopUp(nodeId: string, request: RgbUtxosTopUpRequest): Promise<RgbUtxosTopUpResponse> {
-  return tauriInvoke("node_rgb_utxo_top_up", { nodeId, request });
+  return tauriInvoke("node_rgb_utxo_top_up", { nodeId, request })
 }
 
 export async function nodeSwapOffers(nodeId: string, request: any): Promise<SwapOfferResponse> {
-  return tauriInvoke("node_swap_offers", { nodeId, request });
+  return tauriInvoke("node_swap_offers", { nodeId, request })
 }
 
-export async function nodeSwapExecute(nodeId: string, request: {swap_string?: string, payment_hash?: string}): Promise<SwapExecuteResponse> {
-  return tauriInvoke("node_swap_execute", { nodeId, request });
+export async function nodeSwapExecute(nodeId: string, request: { swap_string?: string; payment_hash?: string }): Promise<SwapExecuteResponse> {
+  return tauriInvoke("node_swap_execute", { nodeId, request })
 }
 
 export async function nodeSwapAccept(nodeId: string, swapString: string): Promise<any> {
   return tauriInvoke("node_swap_accept", {
     nodeId,
     request: {
-      swap_string: swapString
-    }
-  });
+      swap_string: swapString,
+    },
+  })
 }
 
 export async function nodeSwapDecode(nodeId: string, swapString: string): Promise<SwapInfoDto> {
   return tauriInvoke("node_swap_decode", {
     nodeId,
     request: {
-      swap_string: swapString
-    }
-  });
+      swap_string: swapString,
+    },
+  })
 }
 
 export async function nodeSwapList(nodeId: string): Promise<SwapInfoDto[]> {
   return tauriInvoke("node_swap_list", {
     nodeId,
-  });
+  })
 }
 
 export async function nodeSwapInfo(nodeId: string, executionId: string): Promise<any> {
   return tauriInvoke("node_swap_info", {
     nodeId,
     executionId,
-  });
+  })
 }
 
 export async function nodeSwapDelete(nodeId: string, executionId: string): Promise<any> {
   return tauriInvoke("node_swap_delete", {
     nodeId,
     executionId,
-  });
+  })
 }
 
 export async function nodeRgbUtxosMerge(
   nodeId: string,
-  request: {contract_id: string, include_invoice_bound_utxos: boolean, destination_utxo: string, fee_rate_sats_per_vb: number}
+  request: { contract_id: string; include_invoice_bound_utxos: boolean; destination_utxo: string; fee_rate_sats_per_vb: number },
 ): Promise<any> {
-  return tauriInvoke("node_rgb_utxos_merge", { nodeId, request });
+  return tauriInvoke("node_rgb_utxos_merge", { nodeId, request })
 }
 
 export async function nodeRgbUtxosMergeStatus(nodeId: string): Promise<RgbUtxosMergeStatusResponse> {
   return tauriInvoke("node_rgb_utxos_merge_status", {
-    nodeId
-  });
+    nodeId,
+  })
 }
 
 export async function nodeRgbUtxosReserve(nodeId: string, req: RgbUtxosReserveRequest): Promise<RgbUtxosReserveResponse> {
   return tauriInvoke("node_rgb_utxos_reserve", {
     nodeId,
-    request: req
-  });
+    request: req,
+  })
 }
 
 export async function nodeRgbUtxosRelease(nodeId: string, req: RgbUtxosReleaseRequest): Promise<RgbUtxosReleaseResponse> {
   return tauriInvoke("node_rgb_utxos_release", {
     nodeId,
-    request: req
-  });
+    request: req,
+  })
 }
 
 export async function nodeWalletSend(nodeId: string, request: WalletSendRequest): Promise<WalletSendResponse> {
-  return tauriInvoke("node_wallet_send", { nodeId, request });
+  return tauriInvoke("node_wallet_send", { nodeId, request })
 }
 
 export async function nodeWalletSendAll(nodeId: string, request: WalletSendAllRequest): Promise<WalletSendResponse> {
   // `true` keeps the Anchor-channel reserve;
   // `false` also spends reserves (dangerous with open Anchor channels)
   request.retain_reserves = true
-  return tauriInvoke("node_wallet_send_all", { nodeId, request });
+  return tauriInvoke("node_wallet_send_all", { nodeId, request })
 }
 
-export async function nodeCurrentLsps(nodeId: string): Promise<{lsps: LspConnectionInfo[]}> {
-  return tauriInvoke("node_lsps1_lsps", { nodeId });
+export async function nodeCurrentLsps(nodeId: string): Promise<{ lsps: LspConnectionInfo[] }> {
+  return tauriInvoke("node_lsps1_lsps", { nodeId })
 }
 export async function nodeUpdateCurrentLsp(nodeId: string, request: LspConnectionInfo) {
-  return tauriInvoke("node_lsps1_lsp_update", { nodeId, request });
+  return tauriInvoke("node_lsps1_lsp_update", { nodeId, request })
 }
 export async function nodeQueryLspQuote(nodeId: string, pubkey: string): Promise<LspQuoteInfoResponse> {
-  return tauriInvoke("node_lsps1_info", { nodeId, pubkey });
+  return tauriInvoke("node_lsps1_info", { nodeId, pubkey })
 }
 export async function nodeBuyBtcChannel(nodeId: string, request: Lsps1OrderCreateRequest): Promise<Lsps1OrderResponse> {
-  return tauriInvoke("node_lsps1_order", { nodeId, request });
+  return tauriInvoke("node_lsps1_order", { nodeId, request })
 }
 export async function nodeBuyRGBChannel(nodeId: string, request: Lsps1RgbOrderCreateRequest): Promise<Lsps1OrderResponse> {
-  return tauriInvoke("node_lsps1_rgb_order", { nodeId, request });
+  return tauriInvoke("node_lsps1_rgb_order", { nodeId, request })
 }
 export async function nodeBuyChannelDetail(nodeId: string, orderId: string): Promise<LspOrdersResponse> {
-  return tauriInvoke("node_lsps1_order_detail", { nodeId, orderId });
+  return tauriInvoke("node_lsps1_order_detail", { nodeId, orderId })
 }
 export async function nodeCurrentLspPricing(nodeId: string): Promise<LspPricing> {
-  return tauriInvoke("node_lsps1_pricing", { nodeId });
+  return tauriInvoke("node_lsps1_pricing", { nodeId })
 }
 export async function nodeUpdateCurrentLspPricing(nodeId: string, request: any) {
-  return tauriInvoke("node_lsps1_pricing_update", { nodeId, request });
+  return tauriInvoke("node_lsps1_pricing_update", { nodeId, request })
 }
-export async function nodeCurrentLspOrders(nodeId: string): Promise<{orders: LspOrderItem[]}> {
-  return tauriInvoke("node_lsps1_orders", { nodeId });
+export async function nodeCurrentLspOrders(nodeId: string): Promise<{ orders: LspOrderItem[] }> {
+  return tauriInvoke("node_lsps1_orders", { nodeId })
 }
 export async function nodeCurrentLspOrdersDetail(nodeId: string, orderId: string) {
-  return tauriInvoke("node_lsps1_orders_detail", { nodeId, orderId });
+  return tauriInvoke("node_lsps1_orders_detail", { nodeId, orderId })
 }
 
 export async function nodeLspOptions(nodeId: string): Promise<LspOptions> {
-  return tauriInvoke("node_lsps1_options_query", { nodeId });
+  return tauriInvoke("node_lsps1_options_query", { nodeId })
 }
 export async function nodeLspOptionsUpdate(nodeId: string, request: LspOptions): Promise<any> {
-  return tauriInvoke("node_lsps1_options_update", { nodeId, request });
+  return tauriInvoke("node_lsps1_options_update", { nodeId, request })
 }
 
 export async function nodeLspDelete(nodeId: string, lspPubkey: String): Promise<any> {
-  return tauriInvoke("node_lsps1_lsp_delete", { nodeId, lspPubkey });
+  return tauriInvoke("node_lsps1_lsp_delete", { nodeId, lspPubkey })
 }
 
 // LSPS2 ======
 export async function nodeLsps2Quote(nodeId: string, request: Lsps2QuoteRequest): Promise<Lsps2QuoteResponse> {
-  return tauriInvoke("node_lsps2_quote", { nodeId, request });
+  return tauriInvoke("node_lsps2_quote", { nodeId, request })
 }
 export async function nodeLsps2Invoice(nodeId: string, request: Lsps2InvoiceRequest): Promise<Lsps2InvoiceResponse> {
-  return tauriInvoke("node_lsps2_invoice", { nodeId, request });
+  return tauriInvoke("node_lsps2_invoice", { nodeId, request })
 }
 export async function nodeLsps2RgbQuote(nodeId: string, request: Lsps2RgbQuoteRequest): Promise<Lsps2RgbQuoteResponse> {
-  return tauriInvoke("node_lsps2_rgb_quote", { nodeId, request });
+  return tauriInvoke("node_lsps2_rgb_quote", { nodeId, request })
 }
 export async function nodeLsps2RgbInvoice(nodeId: string, request: Lsps2RgbInvoiceRequest): Promise<Lsps2RgbInvoiceResponse> {
-  return tauriInvoke("node_lsps2_rgb_invoice", { nodeId, request });
+  return tauriInvoke("node_lsps2_rgb_invoice", { nodeId, request })
 }
 export async function nodeLsps2Options(nodeId: string): Promise<Lsps2OptionsResponse> {
-  return tauriInvoke("node_lsps2_options", { nodeId });
+  return tauriInvoke("node_lsps2_options", { nodeId })
 }
 export async function nodeLsps2OptionsUpdate(nodeId: string, request: Lsps2OptionsDto): Promise<Lsps2OptionsResponse> {
-  return tauriInvoke("node_lsps2_options_update", { nodeId, request });
+  return tauriInvoke("node_lsps2_options_update", { nodeId, request })
 }
 
 export async function nodeLsps1OrdersCancel(nodeId: string, orderId: string): Promise<any> {
-  return tauriInvoke("node_lsps1_orders_cancel", { nodeId, orderId });
+  return tauriInvoke("node_lsps1_orders_cancel", { nodeId, orderId })
 }
 
 export async function nodeLsps2JitChannels(nodeId: string): Promise<any> {
-  return tauriInvoke("node_lsps2_jit_channels", { nodeId });
+  return tauriInvoke("node_lsps2_jit_channels", { nodeId })
 }
 
 // === RFQ ===
 export async function nodeRfqBuyPrepare(nodeId: string, request: RfqPrepareBuyRequest): Promise<RfqBuyPreparationDto> {
-  return tauriInvoke("node_rfq_buy_prepare", { nodeId, request });
+  return tauriInvoke("node_rfq_buy_prepare", { nodeId, request })
 }
 
 export async function nodeRfqBuyQuote(nodeId: string, execution_id: string): Promise<RfqExecutionDto> {
-  return tauriInvoke("node_rfq_buy_quote", { nodeId, executionId: execution_id });
+  return tauriInvoke("node_rfq_buy_quote", { nodeId, executionId: execution_id })
 }
 
 export async function nodeRfqExecution(nodeId: string, execution_id: string): Promise<RfqExecutionDto> {
-  return tauriInvoke("node_rfq_execution", { nodeId, executionId: execution_id });
+  return tauriInvoke("node_rfq_execution", { nodeId, executionId: execution_id })
 }
 
 export async function nodeRfqBuyConfirm(nodeId: string, execution_id: string): Promise<RfqExecutionDto> {
-  return tauriInvoke("node_rfq_buy_confirm", { nodeId, executionId: execution_id });
+  return tauriInvoke("node_rfq_buy_confirm", { nodeId, executionId: execution_id })
 }
 
 export async function nodeRfqBuyInvoice(nodeId: string, execution_id: string): Promise<RfqBuyInvoiceDto> {
-  return tauriInvoke("node_rfq_buy_invoice", { nodeId, executionId: execution_id });
+  return tauriInvoke("node_rfq_buy_invoice", { nodeId, executionId: execution_id })
 }
 
 export async function nodeRfqSellPrepare(nodeId: string, request: RfqSellPrepareRequest): Promise<RfqSellPreparationDto> {
-  return tauriInvoke("node_rfq_sell_prepare", { nodeId, request });
+  return tauriInvoke("node_rfq_sell_prepare", { nodeId, request })
 }
 
 export async function nodeRfqSellQuote(nodeId: string, execution_id: string): Promise<RfqExecutionDto> {
-  return tauriInvoke("node_rfq_sell_quote", { nodeId, executionId: execution_id });
+  return tauriInvoke("node_rfq_sell_quote", { nodeId, executionId: execution_id })
 }
 
 export async function nodeRfqSellConfirm(nodeId: string, execution_id: string): Promise<RfqExecutionDto> {
-  return tauriInvoke("node_rfq_sell_confirm", { nodeId, executionId: execution_id });
+  return tauriInvoke("node_rfq_sell_confirm", { nodeId, executionId: execution_id })
 }
 
 export async function nodeRfqSellContext(nodeId: string, execution_id: string): Promise<RfqSellPaymentContextDto> {
-  return tauriInvoke("node_rfq_sell_context", { nodeId, executionId: execution_id });
+  return tauriInvoke("node_rfq_sell_context", { nodeId, executionId: execution_id })
 }
 
 export async function nodeRfqSellExecute(nodeId: string, execution_id: string): Promise<RfqExecutionDto> {
-  return tauriInvoke("node_rfq_sell_execute", { nodeId, executionId: execution_id });
+  return tauriInvoke("node_rfq_sell_execute", { nodeId, executionId: execution_id })
 }
 
 // RFQ order list
 export async function nodeRfqExecutions(nodeId: string): Promise<RfqExecutionDto[]> {
-  return tauriInvoke("node_rfq_executions", { nodeId });
+  return tauriInvoke("node_rfq_executions", { nodeId })
 }
 
 // RFQ execution cancel
 export async function nodeRfqExecutionCancel(nodeId: string, execution_id: string): Promise<RfqExecutionDto> {
-  return tauriInvoke("node_rfq_execution_cancel", { nodeId, executionId: execution_id });
+  return tauriInvoke("node_rfq_execution_cancel", { nodeId, executionId: execution_id })
 }
 
 // RFQ maker policy
 export async function nodeRfqMakerPolicy(nodeId: string): Promise<RfqMakerPolicyResponse> {
-  return tauriInvoke("node_rfq_maker_policy", { nodeId });
+  return tauriInvoke("node_rfq_maker_policy", { nodeId })
 }
 
 export async function nodeRfqMakerPolicyUpdate(nodeId: string, policy: RfqSetMakerPolicyRequest): Promise<RfqMakerPolicyResponse> {
-  return tauriInvoke("node_rfq_maker_policy_update", { nodeId, policy });
+  return tauriInvoke("node_rfq_maker_policy_update", { nodeId, policy })
 }
 
 // lsps7
 export async function nodeLsps7Options(nodeId: string): Promise<any> {
-  return tauriInvoke("node_lsps7_options", { nodeId });
+  return tauriInvoke("node_lsps7_options", { nodeId })
 }
 export async function nodeLsps7OptionsUpdate(nodeId: string, options: any): Promise<any> {
-  return tauriInvoke("node_lsps7_options_update", { nodeId, options });
+  return tauriInvoke("node_lsps7_options_update", { nodeId, options })
 }
 
 export async function nodeLsps7Channels(nodeId: string, lspNodeId: string): Promise<any> {
-  return tauriInvoke("node_lsps7_channels", { nodeId, lspNodeId });
+  return tauriInvoke("node_lsps7_channels", { nodeId, lspNodeId })
 }
 
 // User side function
 export async function nodeLsps7Order(nodeId: string, order: any): Promise<any> {
-  return tauriInvoke("node_lsps7_order", { nodeId, order });
+  return tauriInvoke("node_lsps7_order", { nodeId, order })
 }
 
 // LSP side function
 export async function nodeLsps7Orders(nodeId: string): Promise<any> {
-  return tauriInvoke("node_lsps7_orders", { nodeId });
+  return tauriInvoke("node_lsps7_orders", { nodeId })
 }
 
 export async function nodeLsps7OrderGet(nodeId: string, orderId: string): Promise<any> {
-  return tauriInvoke("node_lsps7_order_get", { nodeId, orderId });
+  return tauriInvoke("node_lsps7_order_get", { nodeId, orderId })
 }
